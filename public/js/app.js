@@ -699,23 +699,12 @@
         entries.forEach(entry => {
           if (entry.isIntersecting) {
             revealSection(entry.target);
-          } else if (entry.boundingClientRect.top > window.innerHeight + 120 || entry.boundingClientRect.bottom < -120) {
+          } else if (entry.boundingClientRect.top > window.innerHeight || entry.boundingClientRect.bottom < 0) {
             entry.target.querySelectorAll('.reveal').forEach(el => el.classList.remove('visible'));
           }
         });
-      }, { threshold: 0.02, rootMargin: '180px 0px 120px 0px' });
+      }, { threshold: 0.15, rootMargin: '0px' });
       sections.forEach(sec => revealObserver.observe(sec));
-
-      // Pre-trigger target section immediately when clicking any navbar or CTA anchor link
-      document.querySelectorAll('a[href^="#"]').forEach(link => {
-        if (link.dataset.revealBound) return;
-        link.dataset.revealBound = '1';
-        link.addEventListener('click', () => {
-          const id = link.getAttribute('href').slice(1);
-          const target = document.getElementById(id);
-          if (target) revealSection(target);
-        });
-      });
     }
 
     document.getElementById('mobile-menu-btn').addEventListener('click', () => {
