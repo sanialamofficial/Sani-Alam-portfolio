@@ -681,22 +681,24 @@
       setTimeout(() => t.classList.add('hidden'), 2800);
     }
 
+    let revealObserver = null;
     function observeReveals() {
       const els = document.querySelectorAll('.reveal');
       if (!('IntersectionObserver' in window)) {
         els.forEach(el => el.classList.add('visible'));
         return;
       }
-      const io = new IntersectionObserver((entries) => {
+      if (revealObserver) revealObserver.disconnect();
+      revealObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           if (entry.isIntersecting) {
             entry.target.classList.add('visible');
-          } else {
+          } else if (entry.boundingClientRect.top > window.innerHeight || entry.boundingClientRect.bottom < 0) {
             entry.target.classList.remove('visible');
           }
         });
-      }, { threshold: 0.08 });
-      els.forEach(el => io.observe(el));
+      }, { threshold: 0.01, rootMargin: '60px 0px -10px 0px' });
+      els.forEach(el => revealObserver.observe(el));
     }
 
     document.getElementById('mobile-menu-btn').addEventListener('click', () => {

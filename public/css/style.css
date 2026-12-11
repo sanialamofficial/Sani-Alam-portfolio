@@ -72,14 +72,12 @@
       transform: translate(0, 0) scale(1);
     }
 
-    /* Translucent 3D Glass Cards */
+    /* Translucent 3D Glass Cards (GPU-friendly, zero backdrop stall) */
     .glass-card {
-      background: linear-gradient(145deg, rgba(9, 20, 48, 0.72), rgba(4, 10, 24, 0.84));
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: linear-gradient(145deg, rgba(10, 23, 54, 0.86), rgba(4, 11, 28, 0.92));
       border: 1px solid rgba(59, 130, 246, 0.25);
-      box-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.75);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.7);
+      transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
     }
     .glass-card:hover {
       transform: translateY(-6px);
@@ -97,14 +95,14 @@
     @keyframes animZoomSpring { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.04) rotate(-1.5deg); } }
     @keyframes animFlipShimmer { 0%, 100% { border-color: rgba(37, 99, 235, 0.28); } 50% { border-color: rgba(56, 189, 248, 0.72); } }
 
-    .skill-anim-float { animation: animFloat 3.6s ease-in-out infinite; }
-    .skill-anim-pulse { animation: animPulseGlow 2.8s ease-in-out infinite; }
-    .skill-anim-bounce { animation: animBouncePop 2.6s ease-in-out infinite; }
-    .skill-anim-tilt { animation: animTilt3d 4.2s ease-in-out infinite; }
-    .skill-anim-spin .skill-icon-wrap { animation: animSpinIcon 9s linear infinite; }
-    .skill-anim-wave { animation: animSlideWave 3.2s ease-in-out infinite; }
-    .skill-anim-zoom { animation: animZoomSpring 3.4s ease-in-out infinite; }
-    .skill-anim-shimmer { animation: animFlipShimmer 2.4s ease-in-out infinite; }
+    .visible.skill-anim-float { animation: animFloat 3.6s ease-in-out infinite; }
+    .visible.skill-anim-pulse { animation: animPulseGlow 2.8s ease-in-out infinite; }
+    .visible.skill-anim-bounce { animation: animBouncePop 2.6s ease-in-out infinite; }
+    .visible.skill-anim-tilt { animation: animTilt3d 4.2s ease-in-out infinite; }
+    .visible.skill-anim-spin .skill-icon-wrap { animation: animSpinIcon 9s linear infinite; }
+    .visible.skill-anim-wave { animation: animSlideWave 3.2s ease-in-out infinite; }
+    .visible.skill-anim-zoom { animation: animZoomSpring 3.4s ease-in-out infinite; }
+    .visible.skill-anim-shimmer { animation: animFlipShimmer 2.4s ease-in-out infinite; }
 
     .skill-box:hover {
       animation-play-state: paused;
