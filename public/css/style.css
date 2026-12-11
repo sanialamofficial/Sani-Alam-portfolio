@@ -26,10 +26,9 @@
     .aurora-orb {
       position: absolute;
       border-radius: 9999px;
-      filter: blur(36px);
-      opacity: 0.24;
-      transition: transform 0.6s ease-out;
-      will-change: transform;
+      opacity: 0.42;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.35) 0%, rgba(14, 165, 233, 0.12) 45%, rgba(0, 0, 0, 0) 72%);
     }
     .subtle-dot-grid {
       position: fixed;
@@ -59,17 +58,17 @@
     /* Snappy GPU-Accelerated Scroll Reveal Animations */
     .reveal {
       opacity: 0;
-      transform: translateY(28px) scale(0.97);
+      transform: translate3d(0, 24px, 0) scale(0.98);
       will-change: opacity, transform;
       transition:
-        opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .reveal.reveal-left { transform: translateX(-56px) scale(0.97); }
-    .reveal.reveal-right { transform: translateX(56px) scale(0.97); }
+    .reveal.reveal-left { transform: translate3d(-48px, 0, 0); }
+    .reveal.reveal-right { transform: translate3d(48px, 0, 0); }
     .reveal.visible {
       opacity: 1;
-      transform: translate(0, 0) scale(1);
+      transform: translate3d(0, 0, 0) scale(1);
     }
 
     /* Translucent 3D Glass Cards (GPU-friendly, zero backdrop stall) */

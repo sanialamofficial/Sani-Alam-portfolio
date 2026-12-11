@@ -17,7 +17,16 @@
         if (orb2) orb2.style.transform = `translate(${-progress * 160}px, ${progress * 60}px)`;
         if (orb3) orb3.style.transform = `translate(${progress * 80}px, ${-progress * 110}px)`;
       }
-      window.addEventListener('scroll', updateScrollEffects, { passive: true });
+      let scrollTicking = false;
+      window.addEventListener('scroll', () => {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          requestAnimationFrame(() => {
+            updateScrollEffects();
+            scrollTicking = false;
+          });
+        }
+      }, { passive: true });
       updateScrollEffects();
 
       if (!canvas) return;
@@ -25,7 +34,7 @@
       let w = 0, h = 0;
       const mouse = { x: -9999, y: -9999 };
       const nodes = [];
-      const NODE_COUNT = 34;
+      const NODE_COUNT = 26;
 
       function resize() {
         w = canvas.width = window.innerWidth;
@@ -346,12 +355,31 @@
                 </div>
               </div>
               <div class="pt-2 border-t border-slate-800 space-y-2">
-                <p class="text-xs font-semibold text-sky-400">Add Education</p>
+                <p class="text-xs font-semibold text-sky-400">Education (Add, Edit, or Delete)</p>
                 <input id="new-edu-deg" placeholder="Degree (e.g. HSC Science)" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
                 <div class="flex gap-2">
                   <input id="new-edu-inst" placeholder="Institution" class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
                   <input id="new-edu-per" placeholder="Years" class="w-28 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
                   <button onclick="addEducation()" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold">Add</button>
+                </div>
+                <input id="new-edu-focus" placeholder="Focus / Subjects (optional)" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                <div class="space-y-2 pt-1 max-h-56 overflow-y-auto pr-1">
+                  ${state.about.educations.map(ed => `
+                    <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1.5">
+                      <div class="flex gap-2">
+                        <input id="ed-deg-${ed.id}" value="${escapeHtml(ed.degree)}" placeholder="Degree" class="flex-1 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/>
+                        <input id="ed-per-${ed.id}" value="${escapeHtml(ed.period)}" placeholder="Period" class="w-24 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/>
+                      </div>
+                      <div class="flex gap-2">
+                        <input id="ed-inst-${ed.id}" value="${escapeHtml(ed.institution)}" placeholder="Institution" class="flex-1 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/>
+                        <input id="ed-foc-${ed.id}" value="${escapeHtml(ed.focus || '')}" placeholder="Focus / Subjects" class="flex-1 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/>
+                      </div>
+                      <div class="flex justify-end gap-1.5">
+                        <button onclick="updateEducation('${ed.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[11px] font-semibold hover:bg-sky-500 hover:text-slate-950 transition">Save</button>
+                        <button onclick="deleteEducation('${ed.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[11px] font-semibold hover:bg-rose-500 hover:text-white transition">Delete</button>
+                      </div>
+                    </div>
+                  `).join('')}
                 </div>
               </div>
             </div>
@@ -598,9 +626,25 @@
       const degree = document.getElementById('new-edu-deg').value.trim();
       const institution = document.getElementById('new-edu-inst').value.trim();
       const period = document.getElementById('new-edu-per').value.trim();
+      const focus = (document.getElementById('new-edu-focus')?.value || '').trim();
       if (!degree || !institution) return;
-      state.about.educations.push({ id: 'edu_' + Date.now(), degree, institution, period, focus: '' });
+      state.about.educations.push({ id: 'edu_' + Date.now(), degree, institution, period, focus });
       saveState(); renderAll(); renderAdminContent(); showToast('Education added!');
+    };
+
+    window.updateEducation = (id) => {
+      const ed = state.about.educations.find(e => e.id === id);
+      if (!ed) return;
+      ed.degree = document.getElementById(`ed-deg-${id}`).value.trim() || ed.degree;
+      ed.period = document.getElementById(`ed-per-${id}`).value.trim();
+      ed.institution = document.getElementById(`ed-inst-${id}`).value.trim() || ed.institution;
+      ed.focus = document.getElementById(`ed-foc-${id}`).value.trim();
+      saveState(); renderAll(); renderAdminContent(); showToast('Education updated!');
+    };
+
+    window.deleteEducation = (id) => {
+      state.about.educations = state.about.educations.filter(e => e.id !== id);
+      saveState(); renderAll(); renderAdminContent(); showToast('Education deleted!');
     };
 
     window.addSkill = () => {
@@ -999,7 +1043,19 @@
         }
         ctx.restore();
 
-        requestAnimationFrame(frame);
+        if (homeVisible) requestAnimationFrame(frame);
+      }
+      let homeVisible = true;
+      if ('IntersectionObserver' in window && homeEl) {
+        new IntersectionObserver((entries) => {
+          const vis = entries[0].isIntersecting;
+          if (vis && !homeVisible) {
+            homeVisible = true;
+            requestAnimationFrame(frame);
+          } else {
+            homeVisible = vis;
+          }
+        }, { threshold: 0.01 }).observe(homeEl);
       }
       requestAnimationFrame(frame);
     }
