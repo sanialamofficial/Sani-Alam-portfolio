@@ -682,7 +682,13 @@
     }
 
     let revealObserver = null;
+    function revealSection(secEl) {
+      if (!secEl) return;
+      secEl.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+    }
+
     function observeReveals() {
+      const sections = document.querySelectorAll('main > section');
       const els = document.querySelectorAll('.reveal');
       if (!('IntersectionObserver' in window)) {
         els.forEach(el => el.classList.add('visible'));
@@ -692,13 +698,24 @@
       revealObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-          } else if (entry.boundingClientRect.top > window.innerHeight || entry.boundingClientRect.bottom < 0) {
-            entry.target.classList.remove('visible');
+            revealSection(entry.target);
+          } else if (entry.boundingClientRect.top > window.innerHeight + 120 || entry.boundingClientRect.bottom < -120) {
+            entry.target.querySelectorAll('.reveal').forEach(el => el.classList.remove('visible'));
           }
         });
-      }, { threshold: 0.01, rootMargin: '60px 0px -10px 0px' });
-      els.forEach(el => revealObserver.observe(el));
+      }, { threshold: 0.02, rootMargin: '180px 0px 120px 0px' });
+      sections.forEach(sec => revealObserver.observe(sec));
+
+      // Pre-trigger target section immediately when clicking any navbar or CTA anchor link
+      document.querySelectorAll('a[href^="#"]').forEach(link => {
+        if (link.dataset.revealBound) return;
+        link.dataset.revealBound = '1';
+        link.addEventListener('click', () => {
+          const id = link.getAttribute('href').slice(1);
+          const target = document.getElementById(id);
+          if (target) revealSection(target);
+        });
+      });
     }
 
     document.getElementById('mobile-menu-btn').addEventListener('click', () => {
