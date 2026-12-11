@@ -25,7 +25,7 @@
       let w = 0, h = 0;
       const mouse = { x: -9999, y: -9999 };
       const nodes = [];
-      const NODE_COUNT = 55;
+      const NODE_COUNT = 34;
 
       function resize() {
         w = canvas.width = window.innerWidth;
@@ -66,8 +66,9 @@
             const b = nodes[j];
             const dx = a.x - b.x;
             const dy = a.y - b.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist < 130) {
+            const distSq = dx * dx + dy * dy;
+            if (distSq < 16900) {
+              const dist = Math.sqrt(distSq);
               ctx.beginPath();
               ctx.moveTo(a.x, a.y);
               ctx.lineTo(b.x, b.y);
@@ -234,7 +235,7 @@
       document.getElementById('skills-grid').innerHTML = filtered.map((sk, idx) => {
         const iconObj = TECH_ICON_MAP[sk.techKey] || TECH_ICON_MAP['custom'];
         return `
-          <div style="transition-delay: ${(idx % 5) * 35}ms" class="reveal ${idx % 2 === 0 ? 'reveal-left' : 'reveal-right'} glass-card skill-box skill-anim-${escapeHtml(sk.anim)} rounded-2xl p-3 flex flex-col items-center text-center gap-2 cursor-default">
+          <div style="transition-delay: ${(idx % 5) * 20}ms" class="reveal ${idx % 2 === 0 ? 'reveal-left' : 'reveal-right'} glass-card skill-box skill-anim-${escapeHtml(sk.anim)} rounded-2xl p-3 flex flex-col items-center text-center gap-2 cursor-default">
             <div class="skill-icon-wrap w-10 h-10 rounded-xl flex items-center justify-center bg-slate-950/90 border border-sky-500/25" style="color: ${iconObj.color}">
               <svg viewBox="0 0 24 24" class="w-6 h-6">${iconObj.svg}</svg>
             </div>
@@ -250,7 +251,7 @@
     function renderProjects() {
       const visibleProjects = state.projects.filter(p => p.showProject);
       document.getElementById('projects-grid').innerHTML = visibleProjects.map((p, idx) => `
-        <article style="transition-delay: ${(idx % 3) * 55}ms" class="reveal ${idx % 3 === 0 ? 'reveal-left' : (idx % 3 === 2 ? 'reveal-right' : '')} glass-card rounded-2xl p-3.5 flex flex-col justify-between gap-2">
+        <article style="transition-delay: ${(idx % 3) * 30}ms" class="reveal ${idx % 3 === 0 ? 'reveal-left' : (idx % 3 === 2 ? 'reveal-right' : '')} glass-card rounded-2xl p-3.5 flex flex-col justify-between gap-2">
           <div class="space-y-1.5">
             <div class="flex items-start justify-between gap-2">
               <h3 class="text-sm sm:text-base font-bold text-white leading-snug">${escapeHtml(p.title)}</h3>
@@ -279,7 +280,7 @@
 
     function renderContacts() {
       document.getElementById('contact-links-list').innerHTML = state.contacts.map((c, idx) => `
-        <a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer" style="transition-delay: ${idx * 40}ms" class="reveal reveal-left glass-card rounded-xl p-2.5 sm:p-3 flex items-center justify-between group">
+        <a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer" style="transition-delay: ${idx * 25}ms" class="reveal reveal-left glass-card rounded-xl p-2.5 sm:p-3 flex items-center justify-between group">
           <div class="flex items-center gap-2.5">
             <span class="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-400 flex items-center justify-center group-hover:scale-110 transition">
               <i data-lucide="${escapeHtml(c.icon || 'link')}" class="w-4 h-4"></i>
@@ -920,7 +921,7 @@
       }
 
       function frame() {
-        t += 0.015;
+        t += 0.028;
         ctx.clearRect(0, 0, width, height);
 
         const cx = width / 2, cy = height / 2;
