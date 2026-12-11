@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: sani-alam-portfolio
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sani-portfolio-db
+          property: connectionString
+      - key: OWNER_EMAIL
+        value: sanialamofficial@gmail.com
+      - key: OWNER_PASSCODE
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_USER
+        value: sanialamofficial@gmail.com
+      - key: SMTP_PASS
+        sync: false
+
+databases:
+  - name: sani-portfolio-db
+    plan: free

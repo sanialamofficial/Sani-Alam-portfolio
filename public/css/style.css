@@ -1,0 +1,146 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+    :root {
+      --bg-primary: #030816;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-primary);
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    /* Sleek Scroll-Reactive Aurora & Subtle Neural Constellation Backdrop */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 15%, #081b42 0%, #040e24 55%, #020714 100%);
+    }
+    .aurora-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(110px);
+      opacity: 0.32;
+      transition: transform 0.6s ease-out;
+      will-change: transform;
+    }
+    .subtle-dot-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse at 50% 45%, black 30%, transparent 85%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 45%, black 30%, transparent 85%);
+    }
+    #bg-constellation {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Main Content Above 3D Canvas */
+    main, header, footer {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Scroll Reveal Animations (Directional Left / Right / Zoom + Blur) */
+    .reveal {
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateY(40px) scale(0.94);
+      transition:
+        opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.reveal-left { transform: translateX(-64px) scale(0.95); }
+    .reveal.reveal-right { transform: translateX(64px) scale(0.95); }
+    .reveal.visible {
+      opacity: 1;
+      filter: blur(0px);
+      transform: translate(0, 0) scale(1);
+    }
+
+    /* Translucent 3D Glass Cards */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(9, 20, 48, 0.72), rgba(4, 10, 24, 0.84));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      box-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.75);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(56, 189, 248, 0.62);
+      box-shadow: 0 20px 44px -12px rgba(37, 99, 235, 0.38), 0 0 24px -6px rgba(56, 189, 248, 0.32);
+    }
+
+    /* Distinct Skill Box Animations */
+    @keyframes animFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
+    @keyframes animPulseGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.14); } 50% { box-shadow: 0 0 26px 3px rgba(56, 189, 248, 0.32); } }
+    @keyframes animBouncePop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+    @keyframes animTilt3d { 0%, 100% { transform: perspective(600px) rotateY(0deg) rotateX(0deg); } 50% { transform: perspective(600px) rotateY(7deg) rotateX(5deg); } }
+    @keyframes animSpinIcon { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes animSlideWave { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(5px); } }
+    @keyframes animZoomSpring { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.04) rotate(-1.5deg); } }
+    @keyframes animFlipShimmer { 0%, 100% { border-color: rgba(37, 99, 235, 0.28); } 50% { border-color: rgba(56, 189, 248, 0.72); } }
+
+    .skill-anim-float { animation: animFloat 3.6s ease-in-out infinite; }
+    .skill-anim-pulse { animation: animPulseGlow 2.8s ease-in-out infinite; }
+    .skill-anim-bounce { animation: animBouncePop 2.6s ease-in-out infinite; }
+    .skill-anim-tilt { animation: animTilt3d 4.2s ease-in-out infinite; }
+    .skill-anim-spin .skill-icon-wrap { animation: animSpinIcon 9s linear infinite; }
+    .skill-anim-wave { animation: animSlideWave 3.2s ease-in-out infinite; }
+    .skill-anim-zoom { animation: animZoomSpring 3.4s ease-in-out infinite; }
+    .skill-anim-shimmer { animation: animFlipShimmer 2.4s ease-in-out infinite; }
+
+    .skill-box:hover {
+      animation-play-state: paused;
+      transform: translateY(-8px) scale(1.05) !important;
+      border-color: rgba(56, 189, 248, 0.8) !important;
+      box-shadow: 0 18px 36px -10px rgba(56, 189, 248, 0.36) !important;
+    }
+
+    /* Exclusive Home Background Layer (blended with 3D scene) */
+    .home-bg-layer {
+      background-size: cover;
+      background-position: center 25%;
+      background-repeat: no-repeat;
+    }
+
+    /* Scroll Progress Bar */
+    #scroll-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, #00d2ff, #3b82f6, #1d4ed8);
+      z-index: 50;
+      transition: width 0.08s linear;
+    }
+
+    /* Hide Side Scrollbar while keeping smooth scrolling */
+    html, body, * {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }

@@ -1,0 +1,1006 @@
+// =========================================================
+    // 1. SCROLL-REACTIVE AURORA & NEURAL CONSTELLATION ENGINE
+    // =========================================================
+    function initAmbientBackground() {
+      const canvas = document.getElementById('bg-constellation');
+      const orb1 = document.getElementById('orb-1');
+      const orb2 = document.getElementById('orb-2');
+      const orb3 = document.getElementById('orb-3');
+
+      function updateScrollEffects() {
+        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, window.scrollY / docH));
+        const bar = document.getElementById('scroll-progress-bar');
+        if (bar) bar.style.width = (progress * 100).toFixed(2) + '%';
+
+        if (orb1) orb1.style.transform = `translate(${progress * 140}px, ${progress * 90}px)`;
+        if (orb2) orb2.style.transform = `translate(${-progress * 160}px, ${progress * 60}px)`;
+        if (orb3) orb3.style.transform = `translate(${progress * 80}px, ${-progress * 110}px)`;
+      }
+      window.addEventListener('scroll', updateScrollEffects, { passive: true });
+      updateScrollEffects();
+
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      const mouse = { x: -9999, y: -9999 };
+      const nodes = [];
+      const NODE_COUNT = 55;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      }, { passive: true });
+
+      for (let i = 0; i < NODE_COUNT; i++) {
+        nodes.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          r: Math.random() * 1.6 + 0.8
+        });
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          a.x += a.vx;
+          a.y += a.vy;
+          if (a.x < 0 || a.x > w) a.vx *= -1;
+          if (a.y < 0 || a.y > h) a.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+          ctx.fill();
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 130) * 0.12})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+
+          const md = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+          if (md < 160) {
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = `rgba(129, 140, 248, ${(1 - md / 160) * 0.25})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    // =========================================================
+    // 2. BUILT-IN TECHNOLOGY & INTEREST ICON REGISTRY
+    // =========================================================
+    const TECH_ICON_MAP = {
+      'php': { label: 'PHP', color: '#8993be', svg: '<text x="12" y="16" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor">PHP</text>' },
+      'laravel': { label: 'Laravel', color: '#ff2d20', svg: '<path d="M4 7l5-3 5 3v6l5 3v5l-5 3-5-3v-6l-5-3V7z" stroke="currentColor" stroke-width="1.8" fill="none"/>' },
+      'javascript': { label: 'JavaScript', color: '#f7df1e', svg: '<rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="14" y="17" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor">JS</text>' },
+      'typescript': { label: 'TypeScript', color: '#3178c6', svg: '<rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="13" y="17" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor">TS</text>' },
+      'react': { label: 'React', color: '#61dafb', svg: '<circle cx="12" cy="12" r="2.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9" ry="3.8" stroke="currentColor" stroke-width="1.5" fill="none"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)" stroke="currentColor" stroke-width="1.5" fill="none"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)" stroke="currentColor" stroke-width="1.5" fill="none"/>' },
+      'nodejs': { label: 'Node.js', color: '#68a063', svg: '<polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="12" y="15" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor">JS</text>' },
+      'express': { label: 'Express.js', color: '#e2e8f0', svg: '<path d="M4 16L10 8M4 8l6 8M13 12h7M16.5 8.5L20 12l-3.5 3.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>' },
+      'mongodb': { label: 'MongoDB', color: '#47a248', svg: '<path d="M12 3c3.5 4.2 5 7.8 5 11.2 0 3-2.1 5.3-5 6.8-2.9-1.5-5-3.8-5-6.8C7 10.8 8.5 7.2 12 3z" stroke="currentColor" stroke-width="1.8" fill="none"/><line x1="12" y1="10" x2="12" y2="21" stroke="currentColor" stroke-width="1.5"/>' },
+      'postgresql': { label: 'PostgreSQL', color: '#336791', svg: '<ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" stroke="currentColor" stroke-width="1.5" fill="none"/>' },
+      'mysql': { label: 'MySQL', color: '#00758f', svg: '<ellipse cx="12" cy="7" rx="7" ry="3" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M5 7v10c0 1.7 3.1 3 7 3s7-1.3 7-3V7" stroke="currentColor" stroke-width="1.8" fill="none"/>' },
+      'sqlite': { label: 'SQLite', color: '#38bdf8', svg: '<rect x="5" y="4" width="14" height="16" rx="2" stroke="currentColor" stroke-width="1.8" fill="none"/><line x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="13" x2="16" y2="13" stroke="currentColor" stroke-width="1.6"/>' },
+      'python': { label: 'Python', color: '#3776ab', svg: '<path d="M12 3c-3 0-4 1.5-4 3.5V9h6v1H7c-2 0-4 1.2-4 4s1.5 4 4 4h2v-2.5c0-1.5 1.2-2.5 3-2.5h4c1.5 0 3-1 3-3V6.5C19 4.5 17 3 12 3z" stroke="currentColor" stroke-width="1.6" fill="none"/>' },
+      'pytorch': { label: 'PyTorch', color: '#ee4c2c', svg: '<path d="M15.5 6.5A6.5 6.5 0 1 0 18.5 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="15" cy="5" r="1.5" fill="currentColor"/>' },
+      'r': { label: 'R', color: '#276dc3', svg: '<ellipse cx="12" cy="11" rx="8" ry="5" stroke="currentColor" stroke-width="1.7" fill="none"/><text x="12" y="15" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor">R</text>' },
+      'cpp': { label: 'C++', color: '#00599c', svg: '<polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="currentColor" stroke-width="1.7" fill="none"/><text x="12" y="15" text-anchor="middle" font-size="8" font-weight="800" fill="currentColor">C++</text>' },
+      'opengl': { label: 'OpenGL', color: '#5586a4', svg: '<polygon points="12,3 21,19 3,19" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="12" cy="14" r="2.2" fill="currentColor"/>' },
+      'tailwind': { label: 'Tailwind CSS', color: '#38bdf8', svg: '<path d="M6 10c1.3-2.7 3-4 5.3-4 3.4 0 3.8 2.6 5.5 3 1.1.3 2.1-.1 3.2-1.3-1.3 2.7-3 4-5.3 4-3.4 0-3.8-2.6-5.5-3-1.1-.3-2.1.1-3.2 1.3zM2 16c1.3-2.7 3-4 5.3-4 3.4 0 3.8 2.6 5.5 3 1.1.3 2.1-.1 3.2-1.3-1.3 2.7-3 4-5.3 4-3.4 0-3.8-2.6-5.5-3-1.1-.3-2.1.1-3.2 1.3z" fill="currentColor"/>' },
+      'bootstrap': { label: 'Bootstrap', color: '#7952b3', svg: '<rect x="3" y="4" width="18" height="16" rx="4" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">B</text>' },
+      'git': { label: 'Git', color: '#f05032', svg: '<circle cx="7" cy="6" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="7" cy="18" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="17" cy="12" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M7 8v8M9 7l6 4" stroke="currentColor" stroke-width="1.8"/>' },
+      'docker': { label: 'Docker', color: '#2496ed', svg: '<rect x="3" y="12" width="18" height="6" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><rect x="6" y="8" width="3" height="3" fill="currentColor"/><rect x="10" y="8" width="3" height="3" fill="currentColor"/><rect x="14" y="8" width="3" height="3" fill="currentColor"/>' },
+      'html5': { label: 'HTML5', color: '#e34f26', svg: '<polygon points="4,3 20,3 18.5,18 12,21 5.5,18" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="12" y="14" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor">5</text>' },
+      'css3': { label: 'CSS3', color: '#264de4', svg: '<polygon points="4,3 20,3 18.5,18 12,21 5.5,18" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="12" y="14" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor">CSS</text>' },
+      'custom': { label: 'Code / Custom', color: '#38bdf8', svg: '<polyline points="8 8 3 12 8 16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><polyline points="16 8 21 12 16 16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>' }
+    };
+
+    const SKILL_ANIMATIONS = [
+      { id: 'float', label: 'Floating Wave' },
+      { id: 'pulse', label: 'Cyan Pulse Glow' },
+      { id: 'bounce', label: 'Elastic Pop' },
+      { id: 'tilt', label: '3D Perspective Tilt' },
+      { id: 'spin', label: 'Orbiting Icon' },
+      { id: 'wave', label: 'Horizontal Drift' },
+      { id: 'zoom', label: 'Spring Zoom' },
+      { id: 'shimmer', label: 'Border Shimmer' }
+    ];
+
+    const INTEREST_ICONS = ['cpu', 'brain-circuit', 'code-2', 'layers', 'sparkles', 'globe', 'camera', 'gamepad-2', 'book-open', 'music'];
+
+    // =========================================================
+    // 3. INITIAL STATE
+    // =========================================================
+    const DEFAULT_STATE = JSON.parse(JSON.stringify(window.__INITIAL_STATE__));
+    let state = JSON.parse(JSON.stringify(window.__INITIAL_STATE__));
+    state.quotes = state.quotes || [];
+
+    async function saveState() {
+      try {
+        const res = await fetch('/api/admin/state', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ state })
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 401) showToast('Session expired — please unlock Owner Panel again.');
+          else if (data.error) showToast(data.error);
+        }
+      } catch (e) {
+        console.error('Save error:', e);
+      }
+    }
+
+    let activeSkillFilter = 'All';
+    let activeAdminTab = 'profile';
+    let pendingOtp = null;
+
+    // =========================================================
+    // 4. RENDER PUBLIC PORTFOLIO
+    // =========================================================
+    function renderAll() {
+      document.getElementById('nav-brand-name').textContent = state.home.name;
+      document.getElementById('footer-name').textContent = state.home.name;
+      document.getElementById('home-name').textContent = state.home.name;
+      document.getElementById('home-badge').textContent = state.home.badge;
+      const sumLines = String(state.home.summary || '').split('\n').filter(Boolean);
+      document.getElementById('home-summary').innerHTML = sumLines.map((line, idx) =>
+        idx === 0
+          ? `<p class="sm:whitespace-nowrap">${escapeHtml(line)}</p>`
+          : `<p class="w-0 min-w-full text-justify">${escapeHtml(line)}</p>`
+      ).join('');
+      const aboutImg = document.getElementById('about-hero-img');
+      const aboutEmpty = document.getElementById('about-img-empty');
+      if (state.about.heroImage) {
+        aboutImg.src = state.about.heroImage;
+        aboutImg.classList.remove('hidden');
+        aboutEmpty.classList.add('hidden');
+        aboutEmpty.classList.remove('flex');
+      } else {
+        aboutImg.removeAttribute('src');
+        aboutImg.classList.add('hidden');
+        aboutEmpty.classList.remove('hidden');
+        aboutEmpty.classList.add('flex');
+      }
+      document.getElementById('about-bio').textContent = state.about.bio;
+
+      document.getElementById('about-education-list').innerHTML = state.about.educations.map(ed => `
+        <div class="p-2 rounded-lg bg-black/75 border border-sky-500/15">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <h4 class="font-semibold text-white text-[11px] leading-tight">${escapeHtml(ed.degree)}</h4>
+            <span class="text-[10px] font-mono-code text-sky-400">${escapeHtml(ed.period)}</span>
+          </div>
+          <p class="text-[10px] text-blue-300 mt-0.5">${escapeHtml(ed.institution)}${ed.focus ? ' · ' + escapeHtml(ed.focus) : ''}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('about-achievements-list').innerHTML = state.about.achievements.map(a => `
+        <li class="flex items-start gap-2.5">
+          <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+          <span>${escapeHtml(a)}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('about-interests-list').innerHTML = state.about.interests.map(i => `
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-400/25 text-[11px] text-sky-200">
+          <i data-lucide="${escapeHtml(i.icon || 'sparkles')}" class="w-3.5 h-3.5 text-sky-400"></i>
+          <span>${escapeHtml(i.name)}</span>
+        </span>
+      `).join('');
+
+      document.getElementById('about-hobbies-list').innerHTML = state.about.hobbies.map(h => `
+        <span class="px-2.5 py-1 rounded-lg bg-blue-500/15 border border-blue-400/30 text-[11px] text-blue-200">${escapeHtml(h)}</span>
+      `).join('');
+
+      renderSkills();
+      renderProjects();
+      renderContacts();
+      refreshIcons();
+      observeReveals();
+    }
+
+    function renderSkills() {
+      const filtered = activeSkillFilter === 'All'
+        ? state.skills
+        : state.skills.filter(s => s.category === activeSkillFilter);
+
+      document.getElementById('skills-grid').innerHTML = filtered.map((sk, idx) => {
+        const iconObj = TECH_ICON_MAP[sk.techKey] || TECH_ICON_MAP['custom'];
+        return `
+          <div style="transition-delay: ${(idx % 5) * 70}ms" class="reveal ${idx % 2 === 0 ? 'reveal-left' : 'reveal-right'} glass-card skill-box skill-anim-${escapeHtml(sk.anim)} rounded-2xl p-3 flex flex-col items-center text-center gap-2 cursor-default">
+            <div class="skill-icon-wrap w-10 h-10 rounded-xl flex items-center justify-center bg-slate-950/90 border border-sky-500/25" style="color: ${iconObj.color}">
+              <svg viewBox="0 0 24 24" class="w-6 h-6">${iconObj.svg}</svg>
+            </div>
+            <div>
+              <h4 class="font-semibold text-sm sm:text-base text-white leading-tight">${escapeHtml(sk.name)}</h4>
+              <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(sk.category)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderProjects() {
+      const visibleProjects = state.projects.filter(p => p.showProject);
+      document.getElementById('projects-grid').innerHTML = visibleProjects.map((p, idx) => `
+        <article style="transition-delay: ${(idx % 3) * 110}ms" class="reveal ${idx % 3 === 0 ? 'reveal-left' : (idx % 3 === 2 ? 'reveal-right' : '')} glass-card rounded-2xl p-3.5 flex flex-col justify-between gap-2">
+          <div class="space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-sm sm:text-base font-bold text-white leading-snug">${escapeHtml(p.title)}</h3>
+              <span class="p-1.5 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-400/20 shrink-0"><i data-lucide="folder-git-2" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <p class="text-xs text-slate-300 leading-snug line-clamp-2">${escapeHtml(p.description)}</p>
+            <div class="flex flex-wrap gap-1 pt-0.5">
+              ${p.stack.map(t => `<span class="px-2 py-0.5 rounded-md bg-[#030a1c]/75 border border-blue-500/25 text-[10px] font-mono-code text-sky-300">${escapeHtml(t)}</span>`).join('')}
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
+            ${p.showLive && p.liveUrl ? `
+              <a href="${escapeHtml(p.liveUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-400 to-blue-600 text-slate-950 font-bold text-xs hover:opacity-95 transition">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                <span>Live Site</span>
+              </a>` : ''}
+            ${p.showGit && p.gitUrl ? `
+              <a href="${escapeHtml(p.gitUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#04091a] text-slate-200 border border-blue-400/35 font-semibold text-xs hover:border-sky-400 hover:text-sky-300 transition">
+                <i data-lucide="github" class="w-3.5 h-3.5"></i>
+                <span>Git Repo</span>
+              </a>` : ''}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderContacts() {
+      document.getElementById('contact-links-list').innerHTML = state.contacts.map((c, idx) => `
+        <a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer" style="transition-delay: ${idx * 80}ms" class="reveal reveal-left glass-card rounded-xl p-2.5 sm:p-3 flex items-center justify-between group">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-400 flex items-center justify-center group-hover:scale-110 transition">
+              <i data-lucide="${escapeHtml(c.icon || 'link')}" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <p class="text-[10px] font-mono-code text-slate-400 leading-tight">${escapeHtml(c.platform)}</p>
+              <p class="text-xs sm:text-sm font-semibold text-white group-hover:text-sky-300 transition leading-tight">${escapeHtml(c.label)}</p>
+            </div>
+          </div>
+          <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-500 group-hover:text-sky-400 transition"></i>
+        </a>
+      `).join('');
+    }
+
+    // =========================================================
+    // 5. ADMIN CMS RENDERER & HANDLERS
+    // =========================================================
+    function renderAdminContent() {
+      const container = document.getElementById('admin-content');
+
+      if (activeAdminTab === 'profile') {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="space-y-4 bg-slate-900/60 p-5 rounded-2xl border border-slate-800">
+              <h4 class="font-bold text-white text-sm">Home Section</h4>
+              <div><label class="text-xs text-slate-400">Name</label><input id="adm-name" value="${escapeHtml(state.home.name)}" class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white"/></div>
+              <div><label class="text-xs text-slate-400">Availability Badge</label><input id="adm-badge" value="${escapeHtml(state.home.badge)}" class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white"/></div>
+              <div><label class="text-xs text-slate-400">Home Summary (Press Enter for a new line)</label><textarea id="adm-summary" rows="3" class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">${escapeHtml(state.home.summary)}</textarea></div>
+              <div>
+                <label class="text-xs text-slate-400">About Me Hero Image (Upload, URL, or Delete)</label>
+                <div class="flex gap-2 mt-1">
+                  <input id="adm-about-url" value="${escapeHtml(state.about.heroImage ? (state.about.heroImage.startsWith('data:') ? '[Uploaded Image]' : state.about.heroImage) : '')}" placeholder="Image URL or upload..." class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                  <label class="px-3 py-2 rounded-lg bg-slate-800 text-xs text-sky-300 cursor-pointer hover:bg-slate-700">Upload<input type="file" accept="image/*" class="hidden" onchange="handleImgUpload(event, 'aboutHero')"/></label>
+                  <button type="button" onclick="deleteAboutImage()" class="px-3 py-2 rounded-lg bg-rose-500/20 text-rose-300 text-xs hover:bg-rose-500 hover:text-white transition">Delete</button>
+                </div>
+              </div>
+              <button onclick="saveProfileBasic()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs hover:bg-sky-300">Save Home & Bio</button>
+            </div>
+
+            <div class="space-y-4 bg-slate-900/60 p-5 rounded-2xl border border-slate-800">
+              <h4 class="font-bold text-white text-sm">About Me Bio, Education, Interests & Hobbies</h4>
+              <div><label class="text-xs text-slate-400">Who I Am & What I Do</label><textarea id="adm-bio" rows="3" class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">${escapeHtml(state.about.bio)}</textarea></div>
+              <div>
+                <label class="text-xs text-slate-400">Hobbies (comma-separated)</label>
+                <input id="adm-hobbies" value="${escapeHtml(state.about.hobbies.join(', '))}" class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white"/>
+              </div>
+              <div class="pt-2 border-t border-slate-800 space-y-2">
+                <p class="text-xs font-semibold text-sky-400">Add Interest with Icon</p>
+                <div class="flex gap-2">
+                  <input id="new-int-name" placeholder="e.g. Cloud Architecture" class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                  <select id="new-int-icon" class="px-2 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                    ${INTEREST_ICONS.map(ic => `<option value="${ic}">${ic}</option>`).join('')}
+                  </select>
+                  <button onclick="addInterest()" class="px-3 py-2 rounded-lg bg-indigo-500 text-white text-xs font-semibold">Add</button>
+                </div>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  ${state.about.interests.map(i => `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-800 text-xs text-slate-200">
+                      ${escapeHtml(i.name)} (${escapeHtml(i.icon)})
+                      <button onclick="deleteInterest('${i.id}')" class="text-rose-400 hover:text-rose-300 ml-1">×</button>
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="pt-2 border-t border-slate-800 space-y-2">
+                <p class="text-xs font-semibold text-sky-400">Add Education</p>
+                <input id="new-edu-deg" placeholder="Degree (e.g. HSC Science)" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                <div class="flex gap-2">
+                  <input id="new-edu-inst" placeholder="Institution" class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                  <input id="new-edu-per" placeholder="Years" class="w-28 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                  <button onclick="addEducation()" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold">Add</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (activeAdminTab === 'skills') {
+        container.innerHTML = `
+          <div class="bg-slate-900/60 p-5 rounded-2xl border border-slate-800 space-y-4">
+            <h4 class="font-bold text-white text-sm">Add New Skill (Auto-Assigns System Icon)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <select id="new-sk-tech" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" onchange="document.getElementById('new-sk-name').value = TECH_ICON_MAP[this.value].label">
+                ${Object.entries(TECH_ICON_MAP).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}
+              </select>
+              <input id="new-sk-name" value="PHP" placeholder="Display Name" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+              <select id="new-sk-cat" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                <option value="Language">Language</option>
+                <option value="Framework">Framework</option>
+                <option value="Database">Database</option>
+                <option value="Tool">Tool</option>
+              </select>
+              <select id="new-sk-anim" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                ${SKILL_ANIMATIONS.map(a => `<option value="${a.id}">${a.label}</option>`).join('')}
+              </select>
+            </div>
+            <button onclick="addSkill()" class="px-5 py-2 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs hover:bg-sky-300">Add Skill to Site</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${state.skills.map(sk => `
+              <div class="p-3.5 rounded-xl bg-[#04091a]/85 border border-slate-800 flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-sm font-semibold text-white">${escapeHtml(sk.name)}</p>
+                  <p class="text-[11px] text-slate-400">${escapeHtml(sk.category)} · Anim: ${escapeHtml(sk.anim)}</p>
+                </div>
+                <button onclick="deleteSkill('${sk.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs hover:bg-rose-500 hover:text-white">Delete</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (activeAdminTab === 'projects') {
+        container.innerHTML = `
+          <div class="bg-slate-900/60 p-5 rounded-2xl border border-slate-800 space-y-3">
+            <h4 class="font-bold text-white text-sm">Add New Project</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="new-pr-title" placeholder="Project Title" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+              <input id="new-pr-stack" placeholder="Stack (comma-separated, e.g. React, Node, PostgreSQL)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+              <input id="new-pr-live" placeholder="Live Demo URL (https://...)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+              <input id="new-pr-git" placeholder="GitHub Repo URL (https://...)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+            </div>
+            <textarea id="new-pr-desc" rows="2" placeholder="Short project description..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
+            <button onclick="addProject()" class="px-5 py-2 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs hover:bg-sky-300">Add Project</button>
+          </div>
+          <div class="space-y-3">
+            ${state.projects.map(p => `
+              <div class="p-4 rounded-2xl bg-[#04091a]/85 border border-slate-800 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h5 class="font-bold text-white text-sm">${escapeHtml(p.title)}</h5>
+                  <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <button onclick="toggleProj('${p.id}', 'showProject')" class="px-2.5 py-1 rounded-lg ${p.showProject ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${p.showProject ? 'Visible' : 'Hidden'}</button>
+                    <button onclick="toggleProj('${p.id}', 'showLive')" class="px-2.5 py-1 rounded-lg ${p.showLive ? 'bg-sky-500/20 text-sky-300' : 'bg-slate-800 text-slate-400'}">Live: ${p.showLive ? 'ON' : 'OFF'}</button>
+                    <button onclick="toggleProj('${p.id}', 'showGit')" class="px-2.5 py-1 rounded-lg ${p.showGit ? 'bg-indigo-500/20 text-blue-300' : 'bg-slate-800 text-slate-400'}">Git: ${p.showGit ? 'ON' : 'OFF'}</button>
+                    <button onclick="deleteProject('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500 hover:text-white">Delete</button>
+                  </div>
+                </div>
+                <textarea onchange="updateProjDesc('${p.id}', this.value)" rows="2" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300">${escapeHtml(p.description)}</textarea>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (activeAdminTab === 'contacts') {
+        container.innerHTML = `
+          <div class="bg-slate-900/60 p-5 rounded-2xl border border-slate-800 space-y-3">
+            <h4 class="font-bold text-white text-sm">Add Social / Contact Link</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <input id="new-ct-plat" placeholder="Platform (e.g. Instagram)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+              <input id="new-ct-lbl" placeholder="Display Text (@handle / phone)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+              <input id="new-ct-url" placeholder="URL / mailto: / tel:" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+              <select id="new-ct-icon" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                <option value="instagram">Instagram</option>
+                <option value="facebook">Facebook</option>
+                <option value="linkedin">LinkedIn</option>
+                <option value="github">GitHub</option>
+                <option value="mail">Gmail / Email</option>
+                <option value="phone">Phone</option>
+                <option value="globe">Website / Other</option>
+              </select>
+            </div>
+            <button onclick="addContact()" class="px-5 py-2 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs">Add Contact</button>
+          </div>
+          <div class="space-y-2">
+            ${state.contacts.map(c => `
+              <div class="p-3 rounded-xl bg-[#04091a]/85 border border-slate-800 flex items-center justify-between">
+                <span class="text-xs text-white"><strong>${escapeHtml(c.platform)}:</strong> ${escapeHtml(c.label)}</span>
+                <button onclick="deleteContact('${c.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs">Delete</button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="bg-slate-900/60 p-5 rounded-2xl border border-slate-800 space-y-2">
+            <h4 class="font-bold text-white text-sm">Received Quotes (${state.quotes.length})</h4>
+            ${state.quotes.length === 0 ? '<p class="text-xs text-slate-500">No quotes submitted yet.</p>' : state.quotes.map(q => `
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1">
+                <div class="flex justify-between text-sky-400 font-semibold"><span>${escapeHtml(q.name)} (${escapeHtml(q.email)})</span><span>${escapeHtml(q.budget || 'N/A')}</span></div>
+                <p class="text-white font-medium">${escapeHtml(q.subject)}</p>
+                <p class="text-slate-400">${escapeHtml(q.message)}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (activeAdminTab === 'security') {
+        container.innerHTML = `
+          <div class="max-w-xl mx-auto bg-slate-900/60 p-6 rounded-2xl border border-sky-500/25 space-y-4">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center"><i data-lucide="key-round" class="w-5 h-5"></i></span>
+              <div>
+                <h4 class="font-bold text-white text-sm">Change Owner Passcode (with Gmail Verification)</h4>
+                <p class="text-xs text-slate-400">Verify your owner Gmail with a 6-digit OTP before updating your passcode.</p>
+              </div>
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">Owner Verification Gmail</label>
+              <div class="flex gap-2 mt-1">
+                <input id="sec-gmail" type="email" value="${escapeHtml(state.ownerEmail)}" class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                <button onclick="sendGmailOtp()" class="px-4 py-2 rounded-lg bg-indigo-500 text-white text-xs font-semibold hover:bg-indigo-400 transition">Send Gmail OTP</button>
+              </div>
+              <p id="sec-otp-hint" class="hidden text-[11px] text-sky-300 mt-1.5 font-mono-code"></p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs text-slate-400">6-Digit Gmail OTP</label>
+                <input id="sec-otp-input" placeholder="e.g. 482910" class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white font-mono-code"/>
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">Current Passcode</label>
+                <input id="sec-curr-pass" type="password" placeholder="Current passcode" class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs text-slate-400">New Passcode</label>
+                <input id="sec-new-pass" type="password" placeholder="Min 6 characters" class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">Confirm New Passcode</label>
+                <input id="sec-conf-pass" type="password" placeholder="Repeat new passcode" class="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+              </div>
+            </div>
+            <p id="sec-error" class="hidden text-xs text-rose-400"></p>
+            <button onclick="changeOwnerPasscode()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-400 via-blue-500 to-blue-600 text-slate-950 font-bold text-xs hover:opacity-95 transition">Verify Gmail & Update Passcode</button>
+          </div>
+        `;
+      }
+      refreshIcons();
+    }
+
+    // Admin Action Helpers
+    window.sendGmailOtp = async () => {
+      const hint = document.getElementById('sec-otp-hint');
+      try {
+        const res = await fetch('/api/admin/otp/request', { method: 'POST' });
+        const data = await res.json();
+        hint.textContent = data.message || 'Verification code requested.';
+        hint.classList.remove('hidden');
+        showToast(data.emailed ? 'OTP sent to your Gmail!' : 'OTP logged in server console (configure SMTP).');
+      } catch (e) {
+        showToast('Failed to request OTP.');
+      }
+    };
+
+    window.changeOwnerPasscode = async () => {
+      const otpIn = document.getElementById('sec-otp-input').value.trim();
+      const next = document.getElementById('sec-new-pass').value;
+      const conf = document.getElementById('sec-conf-pass').value;
+      const err = document.getElementById('sec-error');
+
+      if (!otpIn) {
+        err.textContent = 'Enter the 6-digit Gmail OTP first.';
+        err.classList.remove('hidden'); return;
+      }
+      if (next.length < 6 || next !== conf) {
+        err.textContent = 'New passcodes must match and be at least 6 characters.';
+        err.classList.remove('hidden'); return;
+      }
+      err.classList.add('hidden');
+      try {
+        const res = await fetch('/api/admin/otp/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ otp: otpIn, newPasscode: next })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          err.textContent = data.error || 'OTP verification failed.';
+          err.classList.remove('hidden'); return;
+        }
+        showToast('Passcode updated & verified!');
+        renderAdminContent();
+      } catch (e) {
+        err.textContent = 'Network error updating passcode.';
+        err.classList.remove('hidden');
+      }
+    };
+
+    window.deleteAboutImage = () => {
+      state.about.heroImage = '';
+      saveState(); renderAll(); renderAdminContent(); showToast('About Me image deleted!');
+    };
+
+    window.handleImgUpload = (e, target) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (target === 'homePortrait') state.home.portraitImage = reader.result;
+        if (target === 'aboutHero') state.about.heroImage = reader.result;
+        saveState(); renderAll(); renderAdminContent(); showToast('Image updated!');
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.saveProfileBasic = () => {
+      state.home.name = document.getElementById('adm-name').value.trim() || state.home.name;
+      state.home.badge = document.getElementById('adm-badge').value.trim();
+      state.home.summary = document.getElementById('adm-summary').value.trim();
+      const aUrl = document.getElementById('adm-about-url').value.trim();
+      if (aUrl !== '[Uploaded Image]') state.about.heroImage = aUrl;
+      state.about.bio = document.getElementById('adm-bio').value.trim();
+      state.about.hobbies = document.getElementById('adm-hobbies').value.split(',').map(s => s.trim()).filter(Boolean);
+      saveState(); renderAll(); showToast('Profile & About Me saved!');
+    };
+
+    window.addInterest = () => {
+      const name = document.getElementById('new-int-name').value.trim();
+      const icon = document.getElementById('new-int-icon').value;
+      if (!name) return;
+      state.about.interests.push({ id: 'int_' + Date.now(), name, icon });
+      saveState(); renderAll(); renderAdminContent(); showToast('Interest added!');
+    };
+
+    window.deleteInterest = (id) => {
+      state.about.interests = state.about.interests.filter(i => i.id !== id);
+      saveState(); renderAll(); renderAdminContent();
+    };
+
+    window.addEducation = () => {
+      const degree = document.getElementById('new-edu-deg').value.trim();
+      const institution = document.getElementById('new-edu-inst').value.trim();
+      const period = document.getElementById('new-edu-per').value.trim();
+      if (!degree || !institution) return;
+      state.about.educations.push({ id: 'edu_' + Date.now(), degree, institution, period, focus: '' });
+      saveState(); renderAll(); renderAdminContent(); showToast('Education added!');
+    };
+
+    window.addSkill = () => {
+      const techKey = document.getElementById('new-sk-tech').value;
+      const name = document.getElementById('new-sk-name').value.trim() || TECH_ICON_MAP[techKey].label;
+      const category = document.getElementById('new-sk-cat').value;
+      const anim = document.getElementById('new-sk-anim').value;
+      state.skills.push({ id: 'sk_' + Date.now(), name, category, techKey, anim });
+      saveState(); renderAll(); renderAdminContent(); showToast('Skill added with icon & animation!');
+    };
+
+    window.deleteSkill = (id) => {
+      state.skills = state.skills.filter(s => s.id !== id);
+      saveState(); renderAll(); renderAdminContent();
+    };
+
+    window.addProject = () => {
+      const title = document.getElementById('new-pr-title').value.trim();
+      if (!title) return;
+      const stack = document.getElementById('new-pr-stack').value.split(',').map(s => s.trim()).filter(Boolean);
+      const liveUrl = document.getElementById('new-pr-live').value.trim();
+      const gitUrl = document.getElementById('new-pr-git').value.trim();
+      const description = document.getElementById('new-pr-desc').value.trim();
+      state.projects.unshift({
+        id: 'pr_' + Date.now(), title, description, stack, liveUrl, gitUrl,
+        showProject: true, showLive: Boolean(liveUrl), showGit: Boolean(gitUrl)
+      });
+      saveState(); renderAll(); renderAdminContent(); showToast('Project added!');
+    };
+
+    window.toggleProj = (id, key) => {
+      const p = state.projects.find(x => x.id === id);
+      if (p) { p[key] = !p[key]; saveState(); renderAll(); renderAdminContent(); }
+    };
+
+    window.updateProjDesc = (id, val) => {
+      const p = state.projects.find(x => x.id === id);
+      if (p) { p.description = val; saveState(); renderAll(); showToast('Description updated!'); }
+    };
+
+    window.deleteProject = (id) => {
+      state.projects = state.projects.filter(p => p.id !== id);
+      saveState(); renderAll(); renderAdminContent();
+    };
+
+    window.addContact = () => {
+      const platform = document.getElementById('new-ct-plat').value.trim();
+      const label = document.getElementById('new-ct-lbl').value.trim();
+      const url = document.getElementById('new-ct-url').value.trim();
+      const icon = document.getElementById('new-ct-icon').value;
+      if (!platform || !label) return;
+      state.contacts.push({ id: 'ct_' + Date.now(), platform, label, url: url || '#', icon });
+      saveState(); renderAll(); renderAdminContent(); showToast('Contact link added!');
+    };
+
+    window.deleteContact = (id) => {
+      state.contacts = state.contacts.filter(c => c.id !== id);
+      saveState(); renderAll(); renderAdminContent();
+    };
+
+    // =========================================================
+    // 6. UTILITIES, EVENTS & SCROLL OBSERVER
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function observeReveals() {
+      const els = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window)) {
+        els.forEach(el => el.classList.add('visible'));
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          } else {
+            entry.target.classList.remove('visible');
+          }
+        });
+      }, { threshold: 0.08 });
+      els.forEach(el => io.observe(el));
+    }
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-nav').classList.toggle('hidden');
+    });
+    document.querySelectorAll('#mobile-nav a').forEach(a => {
+      a.addEventListener('click', () => document.getElementById('mobile-nav').classList.add('hidden'));
+    });
+
+    document.querySelectorAll('.skill-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeSkillFilter = btn.dataset.cat;
+        document.querySelectorAll('.skill-tab').forEach(b => {
+          b.className = b.dataset.cat === activeSkillFilter
+            ? 'skill-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-400 text-slate-950 transition'
+            : 'skill-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#04091a]/85 border border-slate-700/80 text-slate-300 hover:border-sky-400/50 transition';
+        });
+        renderSkills();
+        refreshIcons();
+        observeReveals();
+      });
+    });
+
+    document.getElementById('quote-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('q-name').value.trim(),
+        email: document.getElementById('q-email').value.trim(),
+        subject: document.getElementById('q-subject').value.trim(),
+        budget: document.getElementById('q-budget').value.trim(),
+        message: document.getElementById('q-message').value.trim(),
+      };
+      const st = document.getElementById('quote-status');
+      try {
+        const res = await fetch('/api/quotes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed');
+        state.quotes.unshift(data.quote);
+        e.target.reset();
+        st.textContent = data.emailed
+          ? 'Quote sent straight to Sani Alam\'s Gmail!'
+          : 'Quote saved! (Configure Gmail SMTP in .env for email delivery.)';
+        st.classList.remove('hidden');
+        showToast('Quote sent!');
+      } catch (err) {
+        st.textContent = 'Could not send quote. Please try again.';
+        st.classList.remove('hidden');
+      }
+    });
+
+    function openPasscodeModal() {
+      document.getElementById('passcode-modal').classList.remove('hidden');
+      document.getElementById('passcode-input').focus();
+    }
+    document.getElementById('owner-access-trigger').addEventListener('click', openPasscodeModal);
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') openPasscodeModal();
+    });
+    document.getElementById('close-passcode-btn').addEventListener('click', () => {
+      document.getElementById('passcode-modal').classList.add('hidden');
+    });
+    document.getElementById('passcode-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const val = document.getElementById('passcode-input').value;
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passcode: val })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          state.quotes = data.quotes || [];
+          document.getElementById('passcode-modal').classList.add('hidden');
+          document.getElementById('passcode-error').classList.add('hidden');
+          document.getElementById('passcode-input').value = '';
+          document.getElementById('admin-panel').classList.remove('hidden');
+          renderAdminContent();
+          refreshIcons();
+        } else {
+          document.getElementById('passcode-error').classList.remove('hidden');
+        }
+      } catch (err) {
+        document.getElementById('passcode-error').classList.remove('hidden');
+      }
+    });
+    document.getElementById('close-admin-btn').addEventListener('click', () => {
+      document.getElementById('admin-panel').classList.add('hidden');
+    });
+    document.getElementById('admin-reset-btn').addEventListener('click', async () => {
+      try {
+        const res = await fetch('/api/admin/reset', { method: 'POST' });
+        const data = await res.json();
+        if (res.ok && data.state) {
+          const quotes = state.quotes || [];
+          state = data.state;
+          state.quotes = quotes;
+          renderAll(); renderAdminContent(); showToast('Reset to defaults!');
+        }
+      } catch (err) {
+        showToast('Failed to reset defaults.');
+      }
+    });
+    document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeAdminTab = btn.dataset.adminTab;
+        document.querySelectorAll('.admin-tab-btn').forEach(b => {
+          b.className = b.dataset.adminTab === activeAdminTab
+            ? 'admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-400 text-slate-950'
+            : 'admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300';
+        });
+        renderAdminContent();
+        refreshIcons();
+      });
+    });
+
+    function initHome4DTesseract() {
+      const canvas = document.getElementById('home-4d-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = 0, height = 0, dpr = 1;
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 4);
+        width = Math.max(rect.width, 280);
+        height = Math.max(rect.height, 280);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // 4D Tesseract (16 vertices, 32 edges)
+      const verts4D = [];
+      for (let i = 0; i < 16; i++) {
+        verts4D.push([
+          (i & 1) ? 1 : -1,
+          (i & 2) ? 1 : -1,
+          (i & 4) ? 1 : -1,
+          (i & 8) ? 1 : -1
+        ]);
+      }
+      const edges = [];
+      for (let i = 0; i < 16; i++) {
+        for (let b = 0; b < 4; b++) {
+          const j = i ^ (1 << b);
+          if (i < j) edges.push([i, j]);
+        }
+      }
+
+      // Nested 4D 16-Cell / Orthoplex core (8 vertices, 24 edges)
+      const orthoVerts = [
+        [1,0,0,0], [-1,0,0,0],
+        [0,1,0,0], [0,-1,0,0],
+        [0,0,1,0], [0,0,-1,0],
+        [0,0,0,1], [0,0,0,-1]
+      ];
+      const orthoEdges = [];
+      for (let i = 0; i < 8; i++) {
+        for (let j = i + 1; j < 8; j++) {
+          if (Math.floor(i / 2) !== Math.floor(j / 2)) orthoEdges.push([i, j]);
+        }
+      }
+
+      let mx = 0, my = 0;
+      const homeEl = document.getElementById('home');
+      if (homeEl) {
+        homeEl.addEventListener('mousemove', (e) => {
+          const r = homeEl.getBoundingClientRect();
+          mx = ((e.clientX - r.left) / r.width - 0.5) * 1.4;
+          my = ((e.clientY - r.top) / r.height - 0.5) * 1.4;
+        });
+      }
+
+      let t = 0;
+      function rotate4D(v, axw, ayw, azw, axy, ayz) {
+        let [x, y, z, w] = v;
+        // XW plane
+        let nx = x * Math.cos(axw) - w * Math.sin(axw);
+        let nw = x * Math.sin(axw) + w * Math.cos(axw);
+        x = nx; w = nw;
+        // YW plane
+        let ny = y * Math.cos(ayw) - w * Math.sin(ayw);
+        nw = y * Math.sin(ayw) + w * Math.cos(ayw);
+        y = ny; w = nw;
+        // ZW plane
+        let nz = z * Math.cos(azw) - w * Math.sin(azw);
+        nw = z * Math.sin(azw) + w * Math.cos(azw);
+        z = nz; w = nw;
+        // XY plane
+        nx = x * Math.cos(axy) - y * Math.sin(axy);
+        ny = x * Math.sin(axy) + y * Math.cos(axy);
+        x = nx; y = ny;
+        // YZ plane
+        ny = y * Math.cos(ayz) - z * Math.sin(ayz);
+        nz = y * Math.sin(ayz) + z * Math.cos(ayz);
+        y = ny; z = nz;
+        return [x, y, z, w];
+      }
+
+      function project(v4, scale) {
+        const wDist = 2.65;
+        const wFactor = 1 / (wDist - v4[3]);
+        const x3 = v4[0] * wFactor;
+        const y3 = v4[1] * wFactor;
+        const z3 = v4[2] * wFactor;
+
+        const zDist = 3.2;
+        const zFactor = 1 / (zDist - z3);
+        return {
+          x: width / 2 + x3 * zFactor * scale,
+          y: height / 2 + y3 * zFactor * scale,
+          depth: z3 + v4[3] * 0.55,
+          w: v4[3]
+        };
+      }
+
+      function frame() {
+        t += 0.0085;
+        ctx.clearRect(0, 0, width, height);
+
+        const cx = width / 2, cy = height / 2;
+        const baseScale = Math.min(width, height) * 0.96;
+
+        // Soft seamless ambient radial aura (blends into black-blue background)
+        const aura = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.min(width, height) * 0.46);
+        aura.addColorStop(0, 'rgba(14, 165, 233, 0.16)');
+        aura.addColorStop(0.5, 'rgba(37, 99, 235, 0.07)');
+        aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.min(width, height) * 0.46, 0, Math.PI * 2);
+        ctx.fill();
+
+        const axw = t * 0.9 + mx * 0.6;
+        const ayw = t * 0.65 + my * 0.6;
+        const azw = t * 0.4;
+        const axy = t * 0.35 + mx * 0.25;
+        const ayz = 0.48 + Math.sin(t * 0.5) * 0.22 + my * 0.3;
+
+        // Draw nested 4D 16-cell core
+        const projOrtho = orthoVerts.map(v => project(rotate4D(v, -axw * 1.15, ayw * 0.9, azw, axy, ayz), baseScale * 0.52));
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (const [i, j] of orthoEdges) {
+          const p1 = projOrtho[i], p2 = projOrtho[j];
+          const avgD = (p1.depth + p2.depth) * 0.5;
+          const alpha = Math.max(0.14, Math.min(0.55, 0.35 + avgD * 0.18));
+          ctx.strokeStyle = `rgba(96, 165, 250, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Draw main 4D Tesseract
+        const projTesseract = verts4D.map(v => project(rotate4D(v, axw, ayw, azw, axy, ayz), baseScale));
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (const [i, j] of edges) {
+          const p1 = projTesseract[i], p2 = projTesseract[j];
+          const avgD = (p1.depth + p2.depth) * 0.5;
+          const alpha = Math.max(0.22, Math.min(0.95, 0.55 + avgD * 0.32));
+          const grad = ctx.createLinearGradient(p1.x, p1.y, p2.x, p2.y);
+          grad.addColorStop(0, p1.w > 0 ? `rgba(56, 189, 248, ${alpha.toFixed(3)})` : `rgba(37, 99, 235, ${alpha.toFixed(3)})`);
+          grad.addColorStop(1, p2.w > 0 ? `rgba(0, 210, 255, ${alpha.toFixed(3)})` : `rgba(59, 130, 246, ${alpha.toFixed(3)})`);
+
+          ctx.shadowBlur = avgD > 0 ? 12 : 4;
+          ctx.shadowColor = 'rgba(56, 189, 248, 0.65)';
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = Math.max(1.15, 1.9 + avgD * 0.85);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+
+        // Glowing 4D vertices
+        for (const p of projTesseract) {
+          const r = Math.max(1.8, 2.7 + p.depth * 1.15);
+          const alpha = Math.max(0.35, Math.min(1, 0.72 + p.depth * 0.25));
+          ctx.shadowBlur = 14;
+          ctx.shadowColor = 'rgba(56, 189, 248, 0.9)';
+          ctx.fillStyle = p.w > 0 ? `rgba(186, 230, 253, ${alpha.toFixed(3)})` : `rgba(96, 165, 250, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initAmbientBackground();
+      initHome4DTesseract();
+      renderAll();
+    });
