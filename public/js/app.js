@@ -289,11 +289,17 @@
         rangeLabel.textContent = `${String(activeProjectIndex + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
       }
 
+      const pillsWrap = document.getElementById('proj-pill-tabs');
       document.querySelectorAll('#proj-pill-tabs button[data-proj-idx]').forEach(btn => {
         const i = Number(btn.dataset.projIdx);
-        btn.className = i === activeProjectIndex
-          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/25 transition-all duration-200'
-          : 'px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#04091a]/85 border border-slate-700/80 text-slate-300 hover:border-sky-400/60 hover:text-white transition-all duration-200';
+        const isActive = i === activeProjectIndex;
+        btn.className = isActive
+          ? 'shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/25 transition-all duration-200'
+          : 'shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#04091a]/90 border border-slate-700/80 text-slate-300 hover:border-sky-400/60 hover:text-white transition-all duration-200';
+        if (isActive && pillsWrap) {
+          const targetLeft = btn.offsetLeft - (pillsWrap.clientWidth / 2) + (btn.offsetWidth / 2);
+          pillsWrap.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        }
       });
 
       document.querySelectorAll('#projects-grid .proj-coverflow-card').forEach(card => {
