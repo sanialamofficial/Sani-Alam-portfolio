@@ -120,28 +120,32 @@
     </section>
 
     <!-- SECTION 3: PROJECTS -->
-    <section id="projects" class="min-h-screen lg:h-screen lg:max-h-screen lg:overflow-hidden flex flex-col pt-[72px] pb-6 px-4 sm:px-8 lg:px-12 w-full overflow-x-clip">
-      <div class="reveal shrink-0 mb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <section id="projects" class="min-h-screen lg:h-screen lg:max-h-screen lg:overflow-hidden flex flex-col pt-[72px] pb-5 px-4 sm:px-8 lg:px-12 w-full overflow-x-clip">
+      <div class="reveal shrink-0 mb-2 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
           <p class="text-[11px] font-mono-code uppercase tracking-widest text-sky-400 mb-0.5">03 // Featured Work</p>
           <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white">Projects</h2>
-          <p class="text-slate-400 mt-1 text-xs sm:text-sm">Production full-stack platforms, AI/ML pipelines, and graphics simulations.</p>
+          <p class="text-slate-400 mt-0.5 text-xs sm:text-sm">Production full-stack platforms, AI/ML pipelines, and graphics simulations.</p>
         </div>
-
-        <div id="projects-controls" class="flex items-center gap-2 self-start sm:self-auto">
-          <span id="proj-range-label" class="text-[11px] font-mono-code text-slate-400 mr-1"></span>
-          <button id="proj-prev-btn" type="button" aria-label="Previous projects" class="p-2 rounded-xl bg-[#04091a]/85 border border-slate-700/80 text-slate-200 hover:border-sky-400 hover:text-sky-300 disabled:opacity-35 disabled:pointer-events-none transition">
-            <i data-lucide="chevron-left" class="w-4 h-4"></i>
-          </button>
-          <div id="proj-page-dots" class="flex items-center gap-1.5"></div>
-          <button id="proj-next-btn" type="button" aria-label="Next projects" class="p-2 rounded-xl bg-[#04091a]/85 border border-slate-700/80 text-slate-200 hover:border-sky-400 hover:text-sky-300 disabled:opacity-35 disabled:pointer-events-none transition">
-            <i data-lucide="chevron-right" class="w-4 h-4"></i>
-          </button>
-        </div>
+        <span id="proj-range-label" class="text-xs font-mono-code text-sky-400/90 shrink-0"></span>
       </div>
 
-      <div class="min-h-0 flex-1 overflow-hidden flex items-center">
-        <div id="projects-grid" class="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch"></div>
+      <!-- Top Pill Selector -->
+      <div id="proj-pill-tabs" class="reveal shrink-0 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-3"></div>
+
+      <!-- 3D Overlapping Coverflow Stage -->
+      <div class="relative min-h-[340px] flex-1 flex items-center justify-center overflow-hidden">
+        <div id="projects-grid" class="relative w-full h-full flex items-center justify-center"></div>
+      </div>
+
+      <!-- Bottom Circular Arrows -->
+      <div id="projects-controls" class="shrink-0 pt-2 flex items-center justify-center gap-3">
+        <button id="proj-prev-btn" type="button" aria-label="Previous project" class="w-10 h-10 rounded-full bg-[#04091a]/90 border border-sky-400/35 text-slate-200 hover:bg-sky-400 hover:text-slate-950 hover:border-sky-400 flex items-center justify-center transition shadow-lg">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </button>
+        <button id="proj-next-btn" type="button" aria-label="Next project" class="w-10 h-10 rounded-full bg-[#04091a]/90 border border-sky-400/35 text-slate-200 hover:bg-sky-400 hover:text-slate-950 hover:border-sky-400 flex items-center justify-center transition shadow-lg">
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
       </div>
     </section>
 
@@ -165,48 +169,48 @@
           </div>
         </div>
 
-        <div class="lg:col-span-8 reveal reveal-right min-w-0 min-h-0 overflow-y-auto overflow-x-hidden pr-1 flex"><div class="w-full space-y-2 my-auto py-1">
-          <div class="glass-card rounded-xl p-2.5 sm:p-3 space-y-1">
-            <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-              <i data-lucide="user-check" class="w-4 h-4 text-sky-400"></i>
+        <div class="lg:col-span-8 reveal reveal-right min-w-0 min-h-0 lg:overflow-hidden flex items-center"><div class="w-full space-y-1.5">
+          <div class="glass-card rounded-xl p-2 sm:p-2.5 space-y-0.5">
+            <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="user-check" class="w-3.5 h-3.5 text-sky-400"></i>
               <span>Who I Am & What I Do</span>
             </h3>
-            <p id="about-bio" class="whitespace-pre-line text-slate-300 text-xs leading-relaxed"></p>
+            <p id="about-bio" class="whitespace-pre-line text-slate-300 text-[11px] leading-snug"></p>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-            <div class="glass-card rounded-xl p-2.5 sm:p-3 space-y-1.5">
-              <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-                <i data-lucide="graduation-cap" class="w-4 h-4 text-blue-400"></i>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+            <div class="glass-card rounded-xl p-2 sm:p-2.5 space-y-1">
+              <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-blue-400"></i>
                 <span>Education</span>
               </h3>
               <div id="about-education-list" class="space-y-1"></div>
             </div>
 
-            <div class="glass-card rounded-xl p-2.5 sm:p-3 space-y-1.5">
-              <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-                <i data-lucide="award" class="w-4 h-4 text-sky-400"></i>
+            <div class="glass-card rounded-xl p-2 sm:p-2.5 space-y-1">
+              <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="award" class="w-3.5 h-3.5 text-sky-400"></i>
                 <span>Extra Achievements</span>
               </h3>
-              <ul id="about-achievements-list" class="space-y-1 text-[11px] sm:text-xs leading-snug text-slate-300"></ul>
+              <ul id="about-achievements-list" class="space-y-1 text-[11px] leading-snug text-slate-300"></ul>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div class="glass-card rounded-xl p-2.5 sm:p-3 space-y-1.5">
-              <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-                <i data-lucide="sparkles" class="w-4 h-4 text-sky-400"></i>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            <div class="glass-card rounded-xl p-2 sm:p-2.5 space-y-1">
+              <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-400"></i>
                 <span>Interests</span>
               </h3>
-              <div id="about-interests-list" class="flex flex-wrap gap-1.5"></div>
+              <div id="about-interests-list" class="flex flex-wrap gap-1"></div>
             </div>
 
-            <div class="glass-card rounded-xl p-2.5 sm:p-3 space-y-1.5">
-              <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-                <i data-lucide="heart" class="w-4 h-4 text-blue-400"></i>
+            <div class="glass-card rounded-xl p-2 sm:p-2.5 space-y-1">
+              <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="heart" class="w-3.5 h-3.5 text-blue-400"></i>
                 <span>Hobbies</span>
               </h3>
-              <div id="about-hobbies-list" class="flex flex-wrap gap-1.5"></div>
+              <div id="about-hobbies-list" class="flex flex-wrap gap-1"></div>
             </div>
           </div>
           </div>
@@ -256,7 +260,7 @@
   </main>
 
   <!-- Footer with Discreet Owner Access -->
-  <footer class="border-t border-sky-500/15 py-6 px-4 sm:px-8 lg:px-12 bg-[#030a1c]/80 backdrop-blur-md">
+  <footer class="border-t border-sky-500/15 py-6 px-4 sm:px-8 lg:px-12 bg-[#030a1c]/92">
     <div class="w-full flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
       <p>© <span id="footer-year">2026</span> <span id="footer-name">Sani Alam</span>. Built with MVC Architecture.</p>
       <button id="owner-access-trigger" class="inline-flex items-center gap-1.5 text-slate-600 hover:text-sky-400 transition" title="Owner Access (Ctrl+Shift+A)">

@@ -13,9 +13,9 @@
         const bar = document.getElementById('scroll-progress-bar');
         if (bar) bar.style.width = (progress * 100).toFixed(2) + '%';
 
-        if (orb1) orb1.style.transform = `translate(${progress * 140}px, ${progress * 90}px)`;
-        if (orb2) orb2.style.transform = `translate(${-progress * 160}px, ${progress * 60}px)`;
-        if (orb3) orb3.style.transform = `translate(${progress * 80}px, ${-progress * 110}px)`;
+        if (orb1) orb1.style.transform = `translate3d(${progress * 140}px, ${progress * 90}px, 0)`;
+        if (orb2) orb2.style.transform = `translate3d(${-progress * 160}px, ${progress * 60}px, 0)`;
+        if (orb3) orb3.style.transform = `translate3d(${progress * 80}px, ${-progress * 110}px, 0)`;
       }
       let scrollTicking = false;
       window.addEventListener('scroll', () => {
@@ -228,14 +228,14 @@
       `).join('');
 
       document.getElementById('about-interests-list').innerHTML = state.about.interests.map(i => `
-        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-400/25 text-[11px] text-sky-200">
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-500/10 border border-sky-400/25 text-[10px] text-sky-200">
           <i data-lucide="${escapeHtml(i.icon || 'sparkles')}" class="w-3.5 h-3.5 text-sky-400"></i>
           <span>${escapeHtml(i.name)}</span>
         </span>
       `).join('');
 
       document.getElementById('about-hobbies-list').innerHTML = state.about.hobbies.map(h => `
-        <span class="px-2.5 py-1 rounded-lg bg-blue-500/15 border border-blue-400/30 text-[11px] text-blue-200">${escapeHtml(h)}</span>
+        <span class="px-2 py-0.5 rounded-md bg-blue-500/15 border border-blue-400/30 text-[10px] text-blue-200">${escapeHtml(h)}</span>
       `).join('');
 
       renderSkills();
@@ -266,36 +266,108 @@
       }).join('');
     }
 
-    let currentProjectPage = 0;
+    let activeProjectIndex = 0;
 
-    function getProjectsPerPage() {
-      if (window.innerWidth >= 1024) return 3;
-      if (window.innerWidth >= 768) return 2;
-      return 1;
+    function getCoverflowOffset(idx, active, total) {
+      let diff = idx - active;
+      if (total > 1) {
+        if (diff > total / 2) diff -= total;
+        if (diff < -total / 2) diff += total;
+      }
+      return diff;
     }
 
-    function renderProjects(forceVisible = false) {
+    function updateProjectCoverflow() {
       const visibleProjects = state.projects.filter(p => p.showProject);
-      const perPage = getProjectsPerPage();
-      const totalPages = Math.max(1, Math.ceil(visibleProjects.length / perPage));
-      if (currentProjectPage >= totalPages) currentProjectPage = totalPages - 1;
-      if (currentProjectPage < 0) currentProjectPage = 0;
+      const total = visibleProjects.length;
+      if (total === 0) return;
+      if (activeProjectIndex >= total) activeProjectIndex = 0;
+      if (activeProjectIndex < 0) activeProjectIndex = total - 1;
 
-      const start = currentProjectPage * perPage;
-      const pageItems = visibleProjects.slice(start, start + perPage);
+      const rangeLabel = document.getElementById('proj-range-label');
+      if (rangeLabel) {
+        rangeLabel.textContent = `${String(activeProjectIndex + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      }
+
+      document.querySelectorAll('#proj-pill-tabs button[data-proj-idx]').forEach(btn => {
+        const i = Number(btn.dataset.projIdx);
+        btn.className = i === activeProjectIndex
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/25 transition-all duration-200'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#04091a]/85 border border-slate-700/80 text-slate-300 hover:border-sky-400/60 hover:text-white transition-all duration-200';
+      });
+
+      document.querySelectorAll('#projects-grid .proj-coverflow-card').forEach(card => {
+        const idx = Number(card.dataset.projIdx);
+        const diff = getCoverflowOffset(idx, activeProjectIndex, total);
+        const abs = Math.abs(diff);
+
+        let tx = '0%', scale = 1, opacity = 1, z = 30, pe = 'auto';
+        if (diff === 0) {
+          tx = '0%'; scale = 1; opacity = 1; z = 30; pe = 'auto';
+          card.style.borderColor = 'rgba(56, 189, 248, 0.65)';
+          card.style.boxShadow = '0 24px 54px -14px rgba(2, 6, 23, 0.9), 0 0 28px -8px rgba(56, 189, 248, 0.3)';
+          card.style.cursor = 'default';
+        } else if (abs === 1) {
+          tx = `${diff * 62}%`; scale = 0.84; opacity = 0.72; z = 20; pe = 'auto';
+          card.style.borderColor = 'rgba(59, 130, 246, 0.25)';
+          card.style.boxShadow = '0 14px 36px -12px rgba(0, 0, 0, 0.75)';
+          card.style.cursor = 'pointer';
+        } else if (abs === 2 && total >= 5) {
+          tx = `${diff * 54}%`; scale = 0.68; opacity = 0.34; z = 10; pe = 'auto';
+          card.style.borderColor = 'rgba(59, 130, 246, 0.16)';
+          card.style.boxShadow = '0 10px 24px -12px rgba(0, 0, 0, 0.6)';
+          card.style.cursor = 'pointer';
+        } else {
+          tx = `${diff > 0 ? 120 : -120}%`; scale = 0.55; opacity = 0; z = 0; pe = 'none';
+        }
+
+        card.style.transform = `translate3d(${tx}, 0, 0) scale(${scale})`;
+        card.style.opacity = String(opacity);
+        card.style.zIndex = String(z);
+        card.style.pointerEvents = pe;
+
+        card.querySelectorAll('.proj-card-actions a').forEach(a => {
+          a.style.pointerEvents = diff === 0 ? 'auto' : 'none';
+        });
+      });
+    }
+
+    function renderProjects() {
+      const visibleProjects = state.projects.filter(p => p.showProject);
       const grid = document.getElementById('projects-grid');
+      const pillsWrap = document.getElementById('proj-pill-tabs');
+      const controls = document.getElementById('projects-controls');
 
       if (visibleProjects.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center text-slate-400 text-sm py-12">No projects published yet.</div>`;
-      } else {
-        grid.innerHTML = pageItems.map((p, idx) => {
-          const globalNum = String(start + idx + 1).padStart(2, '0');
-          const stackList = Array.isArray(p.stack)
-            ? p.stack.filter(Boolean)
-            : String(p.stack || '').split(',').map(s => s.trim()).filter(Boolean);
-          const dirClass = idx === 0 ? 'reveal-left' : (idx === pageItems.length - 1 ? 'reveal-right' : '');
-          return `
-          <article style="transition-delay: ${idx * 65}ms" class="reveal ${forceVisible ? 'visible ' : ''}${dirClass} glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 min-h-[290px]">
+        grid.innerHTML = `<div class="text-center text-slate-400 text-sm py-12">No projects published yet.</div>`;
+        if (pillsWrap) pillsWrap.innerHTML = '';
+        if (controls) controls.classList.add('hidden');
+        return;
+      }
+
+      if (activeProjectIndex >= visibleProjects.length) activeProjectIndex = 0;
+      if (controls) controls.classList.toggle('hidden', visibleProjects.length <= 1);
+
+      if (pillsWrap) {
+        pillsWrap.innerHTML = visibleProjects.map((p, idx) => {
+          const shortTitle = p.title.length > 24 ? p.title.slice(0, 22).trim() + '…' : p.title;
+          return `<button type="button" data-proj-idx="${idx}">${escapeHtml(shortTitle)}</button>`;
+        }).join('');
+        pillsWrap.querySelectorAll('button[data-proj-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeProjectIndex = Number(btn.dataset.projIdx);
+            updateProjectCoverflow();
+          });
+        });
+      }
+
+      grid.innerHTML = visibleProjects.map((p, idx) => {
+        const globalNum = String(idx + 1).padStart(2, '0');
+        const stackList = Array.isArray(p.stack)
+          ? p.stack.filter(Boolean)
+          : String(p.stack || '').split(',').map(s => s.trim()).filter(Boolean);
+        return `
+          <article data-proj-idx="${idx}" class="proj-coverflow-card glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 min-h-[300px]">
             <div class="space-y-3">
               <div class="flex items-start justify-between gap-3">
                 <div class="space-y-1">
@@ -316,7 +388,7 @@
                   </div>
                 </div>` : ''}
             </div>
-            <div class="flex flex-wrap items-center gap-2.5 pt-3 border-t border-slate-800/80">
+            <div class="proj-card-actions flex flex-wrap items-center gap-2.5 pt-3 border-t border-slate-800/80">
               ${p.showLive && p.liveUrl ? `
                 <a href="${escapeHtml(p.liveUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-400 to-blue-600 text-slate-950 font-bold text-xs hover:opacity-95 transition">
                   <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
@@ -330,38 +402,19 @@
             </div>
           </article>
         `;
-        }).join('');
-      }
+      }).join('');
 
-      const controls = document.getElementById('projects-controls');
-      const rangeLabel = document.getElementById('proj-range-label');
-      const prevBtn = document.getElementById('proj-prev-btn');
-      const nextBtn = document.getElementById('proj-next-btn');
-      const dotsWrap = document.getElementById('proj-page-dots');
+      grid.querySelectorAll('.proj-coverflow-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const idx = Number(card.dataset.projIdx);
+          if (idx !== activeProjectIndex) {
+            activeProjectIndex = idx;
+            updateProjectCoverflow();
+          }
+        });
+      });
 
-      if (controls && rangeLabel && prevBtn && nextBtn && dotsWrap) {
-        if (visibleProjects.length === 0) {
-          controls.classList.add('hidden');
-        } else {
-          controls.classList.remove('hidden');
-          const endNum = Math.min(start + pageItems.length, visibleProjects.length);
-          rangeLabel.textContent = `${start + 1}–${endNum} of ${visibleProjects.length}`;
-          prevBtn.disabled = currentProjectPage === 0;
-          nextBtn.disabled = currentProjectPage >= totalPages - 1;
-          dotsWrap.innerHTML = totalPages > 1
-            ? Array.from({ length: totalPages }, (_, i) => `
-                <button type="button" data-proj-page="${i}" class="h-7 min-w-[28px] px-2 rounded-lg text-xs font-mono-code font-semibold transition ${i === currentProjectPage ? 'bg-sky-400 text-slate-950 shadow-sm shadow-sky-400/30' : 'bg-[#04091a]/85 border border-slate-700/80 text-slate-300 hover:border-sky-400/60'}">${i + 1}</button>
-              `).join('')
-            : '';
-          dotsWrap.querySelectorAll('button[data-proj-page]').forEach(btn => {
-            btn.addEventListener('click', () => {
-              currentProjectPage = Number(btn.dataset.projPage);
-              renderProjects(true);
-              refreshIcons();
-            });
-          });
-        }
-      }
+      updateProjectCoverflow();
     }
 
     function renderContacts() {
@@ -943,11 +996,9 @@
         entries.forEach(entry => {
           if (entry.isIntersecting) {
             revealSection(entry.target);
-          } else if (entry.boundingClientRect.top > window.innerHeight || entry.boundingClientRect.bottom < 0) {
-            entry.target.querySelectorAll('.reveal').forEach(el => el.classList.remove('visible'));
           }
         });
-      }, { threshold: 0.22, rootMargin: '0px' });
+      }, { threshold: 0.08, rootMargin: '0px' });
       sections.forEach(sec => revealObserver.observe(sec));
 
       document.querySelectorAll('#desktop-nav .nav-link').forEach(link => {
@@ -984,32 +1035,32 @@
       a.addEventListener('click', () => document.getElementById('mobile-nav').classList.add('hidden'));
     });
 
-    // Project Pagination Controls & Responsive Breakpoint Sync
+    // Project Coverflow Slideshow Controls & Touch Swipe
     document.getElementById('proj-prev-btn')?.addEventListener('click', () => {
-      if (currentProjectPage > 0) {
-        currentProjectPage--;
-        renderProjects(true);
-        refreshIcons();
-      }
+      const total = state.projects.filter(p => p.showProject).length;
+      if (total < 2) return;
+      activeProjectIndex = (activeProjectIndex - 1 + total) % total;
+      updateProjectCoverflow();
     });
     document.getElementById('proj-next-btn')?.addEventListener('click', () => {
       const total = state.projects.filter(p => p.showProject).length;
-      const totalPages = Math.max(1, Math.ceil(total / getProjectsPerPage()));
-      if (currentProjectPage < totalPages - 1) {
-        currentProjectPage++;
-        renderProjects(true);
-        refreshIcons();
-      }
+      if (total < 2) return;
+      activeProjectIndex = (activeProjectIndex + 1) % total;
+      updateProjectCoverflow();
     });
-    let lastProjPerPage = getProjectsPerPage();
-    window.addEventListener('resize', () => {
-      const nextPerPage = getProjectsPerPage();
-      if (nextPerPage !== lastProjPerPage) {
-        lastProjPerPage = nextPerPage;
-        renderProjects(true);
-        refreshIcons();
-      }
-    });
+    let projTouchStartX = 0;
+    document.getElementById('projects-grid')?.addEventListener('touchstart', (e) => {
+      projTouchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    document.getElementById('projects-grid')?.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - projTouchStartX;
+      const total = state.projects.filter(p => p.showProject).length;
+      if (total < 2 || Math.abs(dx) < 40) return;
+      activeProjectIndex = dx < 0
+        ? (activeProjectIndex + 1) % total
+        : (activeProjectIndex - 1 + total) % total;
+      updateProjectCoverflow();
+    }, { passive: true });
 
     document.querySelectorAll('.skill-tab').forEach(btn => {
       btn.addEventListener('click', () => {
