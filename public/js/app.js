@@ -266,46 +266,102 @@
       }).join('');
     }
 
-    function renderProjects() {
+    let currentProjectPage = 0;
+
+    function getProjectsPerPage() {
+      if (window.innerWidth >= 1024) return 3;
+      if (window.innerWidth >= 768) return 2;
+      return 1;
+    }
+
+    function renderProjects(forceVisible = false) {
       const visibleProjects = state.projects.filter(p => p.showProject);
-      document.getElementById('projects-grid').innerHTML = visibleProjects.map((p, idx) => {
-        const stackList = Array.isArray(p.stack)
-          ? p.stack.filter(Boolean)
-          : String(p.stack || '').split(',').map(s => s.trim()).filter(Boolean);
-        return `
-        <article style="transition-delay: ${(idx % 3) * 70}ms" class="reveal ${idx % 3 === 0 ? 'reveal-left' : (idx % 3 === 2 ? 'reveal-right' : '')} glass-card rounded-2xl p-3.5 flex flex-col justify-between gap-2">
-          <div class="space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <h3 class="text-sm sm:text-base font-bold text-white leading-snug">${escapeHtml(p.title)}</h3>
-              <span class="p-1.5 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-400/20 shrink-0"><i data-lucide="folder-git-2" class="w-3.5 h-3.5"></i></span>
-            </div>
-            <p class="text-xs text-slate-300 leading-snug line-clamp-2">${escapeHtml(p.description)}</p>
-            ${stackList.length ? `
-              <div class="pt-0.5 space-y-1">
-                <p class="text-[10px] font-mono-code uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                  <i data-lucide="layers" class="w-3 h-3 text-sky-400"></i>
-                  <span>Tech Stack</span>
-                </p>
-                <div class="flex flex-wrap gap-1.5">
-                  ${stackList.map(t => `<span class="px-2 py-0.5 rounded-md bg-sky-500/10 border border-sky-400/30 text-[11px] font-mono-code text-sky-200">${escapeHtml(t)}</span>`).join('')}
+      const perPage = getProjectsPerPage();
+      const totalPages = Math.max(1, Math.ceil(visibleProjects.length / perPage));
+      if (currentProjectPage >= totalPages) currentProjectPage = totalPages - 1;
+      if (currentProjectPage < 0) currentProjectPage = 0;
+
+      const start = currentProjectPage * perPage;
+      const pageItems = visibleProjects.slice(start, start + perPage);
+      const grid = document.getElementById('projects-grid');
+
+      if (visibleProjects.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center text-slate-400 text-sm py-12">No projects published yet.</div>`;
+      } else {
+        grid.innerHTML = pageItems.map((p, idx) => {
+          const globalNum = String(start + idx + 1).padStart(2, '0');
+          const stackList = Array.isArray(p.stack)
+            ? p.stack.filter(Boolean)
+            : String(p.stack || '').split(',').map(s => s.trim()).filter(Boolean);
+          const dirClass = idx === 0 ? 'reveal-left' : (idx === pageItems.length - 1 ? 'reveal-right' : '');
+          return `
+          <article style="transition-delay: ${idx * 65}ms" class="reveal ${forceVisible ? 'visible ' : ''}${dirClass} glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 min-h-[290px]">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="space-y-1">
+                  <span class="inline-block text-[10px] font-mono-code text-sky-400/90 tracking-wider">PROJECT ${globalNum}</span>
+                  <h3 class="text-base sm:text-lg font-bold text-white leading-snug">${escapeHtml(p.title)}</h3>
                 </div>
-              </div>` : ''}
-          </div>
-          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
-            ${p.showLive && p.liveUrl ? `
-              <a href="${escapeHtml(p.liveUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-400 to-blue-600 text-slate-950 font-bold text-xs hover:opacity-95 transition">
-                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                <span>Live Site</span>
-              </a>` : ''}
-            ${p.showGit && p.gitUrl ? `
-              <a href="${escapeHtml(p.gitUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#04091a] text-slate-200 border border-blue-400/35 font-semibold text-xs hover:border-sky-400 hover:text-sky-300 transition">
-                <i data-lucide="github" class="w-3.5 h-3.5"></i>
-                <span>Git Repo</span>
-              </a>` : ''}
-          </div>
-        </article>
-      `;
-      }).join('');
+                <span class="p-2 rounded-xl bg-sky-500/10 text-sky-400 border border-sky-400/20 shrink-0"><i data-lucide="folder-git-2" class="w-4 h-4"></i></span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(p.description)}</p>
+              ${stackList.length ? `
+                <div class="pt-1 space-y-1.5">
+                  <p class="text-[10px] font-mono-code uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                    <i data-lucide="layers" class="w-3 h-3 text-sky-400"></i>
+                    <span>Tech Stack</span>
+                  </p>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${stackList.map(t => `<span class="px-2.5 py-0.5 rounded-md bg-sky-500/10 border border-sky-400/30 text-[11px] font-mono-code text-sky-200">${escapeHtml(t)}</span>`).join('')}
+                  </div>
+                </div>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 pt-3 border-t border-slate-800/80">
+              ${p.showLive && p.liveUrl ? `
+                <a href="${escapeHtml(p.liveUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-400 to-blue-600 text-slate-950 font-bold text-xs hover:opacity-95 transition">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                  <span>Live Site</span>
+                </a>` : ''}
+              ${p.showGit && p.gitUrl ? `
+                <a href="${escapeHtml(p.gitUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#04091a] text-slate-200 border border-blue-400/35 font-semibold text-xs hover:border-sky-400 hover:text-sky-300 transition">
+                  <i data-lucide="github" class="w-3.5 h-3.5"></i>
+                  <span>Git Repo</span>
+                </a>` : ''}
+            </div>
+          </article>
+        `;
+        }).join('');
+      }
+
+      const controls = document.getElementById('projects-controls');
+      const rangeLabel = document.getElementById('proj-range-label');
+      const prevBtn = document.getElementById('proj-prev-btn');
+      const nextBtn = document.getElementById('proj-next-btn');
+      const dotsWrap = document.getElementById('proj-page-dots');
+
+      if (controls && rangeLabel && prevBtn && nextBtn && dotsWrap) {
+        if (visibleProjects.length === 0) {
+          controls.classList.add('hidden');
+        } else {
+          controls.classList.remove('hidden');
+          const endNum = Math.min(start + pageItems.length, visibleProjects.length);
+          rangeLabel.textContent = `${start + 1}–${endNum} of ${visibleProjects.length}`;
+          prevBtn.disabled = currentProjectPage === 0;
+          nextBtn.disabled = currentProjectPage >= totalPages - 1;
+          dotsWrap.innerHTML = totalPages > 1
+            ? Array.from({ length: totalPages }, (_, i) => `
+                <button type="button" data-proj-page="${i}" class="h-7 min-w-[28px] px-2 rounded-lg text-xs font-mono-code font-semibold transition ${i === currentProjectPage ? 'bg-sky-400 text-slate-950 shadow-sm shadow-sky-400/30' : 'bg-[#04091a]/85 border border-slate-700/80 text-slate-300 hover:border-sky-400/60'}">${i + 1}</button>
+              `).join('')
+            : '';
+          dotsWrap.querySelectorAll('button[data-proj-page]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              currentProjectPage = Number(btn.dataset.projPage);
+              renderProjects(true);
+              refreshIcons();
+            });
+          });
+        }
+      }
     }
 
     function renderContacts() {
@@ -926,6 +982,33 @@
     });
     document.querySelectorAll('#mobile-nav a').forEach(a => {
       a.addEventListener('click', () => document.getElementById('mobile-nav').classList.add('hidden'));
+    });
+
+    // Project Pagination Controls & Responsive Breakpoint Sync
+    document.getElementById('proj-prev-btn')?.addEventListener('click', () => {
+      if (currentProjectPage > 0) {
+        currentProjectPage--;
+        renderProjects(true);
+        refreshIcons();
+      }
+    });
+    document.getElementById('proj-next-btn')?.addEventListener('click', () => {
+      const total = state.projects.filter(p => p.showProject).length;
+      const totalPages = Math.max(1, Math.ceil(total / getProjectsPerPage()));
+      if (currentProjectPage < totalPages - 1) {
+        currentProjectPage++;
+        renderProjects(true);
+        refreshIcons();
+      }
+    });
+    let lastProjPerPage = getProjectsPerPage();
+    window.addEventListener('resize', () => {
+      const nextPerPage = getProjectsPerPage();
+      if (nextPerPage !== lastProjPerPage) {
+        lastProjPerPage = nextPerPage;
+        renderProjects(true);
+        refreshIcons();
+      }
     });
 
     document.querySelectorAll('.skill-tab').forEach(btn => {
