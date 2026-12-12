@@ -740,6 +740,8 @@
     }
 
     let revealObserver = null;
+    let navClickLockUntil = 0;
+
     function setActiveNav(sectionId) {
       document.querySelectorAll('#desktop-nav .nav-link').forEach(link => {
         const isTarget = link.dataset.section === sectionId;
@@ -753,6 +755,17 @@
             : 'nav-link text-slate-300 hover:text-sky-400 transition-colors duration-200';
         }
       });
+    }
+
+    function syncActiveNavFromScroll() {
+      if (Date.now() < navClickLockUntil) return;
+      const sections = Array.from(document.querySelectorAll('main > section'));
+      const midY = window.scrollY + window.innerHeight * 0.4;
+      let currentId = 'home';
+      for (const sec of sections) {
+        if (sec.offsetTop <= midY) currentId = sec.id;
+      }
+      setActiveNav(currentId);
     }
 
     function revealSection(secEl) {
@@ -772,23 +785,38 @@
         entries.forEach(entry => {
           if (entry.isIntersecting) {
             revealSection(entry.target);
-            if (entry.intersectionRatio >= 0.35 || entry.target.id) {
-              setActiveNav(entry.target.id);
-            }
           } else if (entry.boundingClientRect.top > window.innerHeight || entry.boundingClientRect.bottom < 0) {
             entry.target.querySelectorAll('.reveal').forEach(el => el.classList.remove('visible'));
           }
         });
-      }, { threshold: [0.08, 0.4], rootMargin: '0px 0px -20px 0px' });
+      }, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
       sections.forEach(sec => revealObserver.observe(sec));
 
       document.querySelectorAll('#desktop-nav .nav-link').forEach(link => {
         if (link.dataset.navBound) return;
         link.dataset.navBound = '1';
         link.addEventListener('click', () => {
-          if (link.dataset.section) setActiveNav(link.dataset.section);
+          if (link.dataset.section) {
+            navClickLockUntil = Date.now() + 800;
+            setActiveNav(link.dataset.section);
+          }
         });
       });
+
+      if (!window.__navScrollBound) {
+        window.__navScrollBound = true;
+        let navTick = false;
+        window.addEventListener('scroll', () => {
+          if (!navTick) {
+            navTick = true;
+            requestAnimationFrame(() => {
+              syncActiveNavFromScroll();
+              navTick = false;
+            });
+          }
+        }, { passive: true });
+      }
+      syncActiveNavFromScroll();
     }
 
     document.getElementById('mobile-menu-btn').addEventListener('click', () => {
