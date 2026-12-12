@@ -57,7 +57,9 @@
         });
       }
 
+      window.__resumeConstellation = () => requestAnimationFrame(tick);
       function tick() {
+        if (window.__adminOpen) return;
         ctx.clearRect(0, 0, w, h);
         for (let i = 0; i < nodes.length; i++) {
           const a = nodes[i];
@@ -361,33 +363,69 @@
                   `).join('')}
                 </div>
               </div>
-              <div class="pt-2 border-t border-slate-800 space-y-2">
+              <div class="pt-3 border-t border-slate-800 space-y-3">
                 <p class="text-xs font-semibold text-sky-400">Education (Add, Edit, or Delete)</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <input id="new-edu-deg" placeholder="Degree Name (e.g. B.Sc. in CSE / HSC)" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
-                  <input id="new-edu-inst" placeholder="Institute Name" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
-                  <input id="new-edu-dept" placeholder="Group / Dept (e.g. Science / CSE)" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
-                  <div class="flex gap-2">
-                    <input id="new-edu-gpa" placeholder="GPA / CGPA" class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
-                    <input id="new-edu-per" placeholder="Year / Status" class="w-24 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2.5">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div class="min-w-0">
+                      <label class="block text-[10px] text-slate-400 mb-1">Degree Name</label>
+                      <input id="new-edu-deg" placeholder="e.g. B.Sc. in CSE / HSC" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+                    </div>
+                    <div class="min-w-0">
+                      <label class="block text-[10px] text-slate-400 mb-1">Institute Name</label>
+                      <input id="new-edu-inst" placeholder="e.g. AIUB / College" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+                    </div>
+                    <div class="min-w-0">
+                      <label class="block text-[10px] text-slate-400 mb-1">Group / Dept</label>
+                      <input id="new-edu-dept" placeholder="e.g. Science / CSE" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+                    </div>
+                    <div class="min-w-0">
+                      <label class="block text-[10px] text-slate-400 mb-1">GPA / CGPA</label>
+                      <input id="new-edu-gpa" placeholder="e.g. 3.85 / 4.00" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+                    </div>
+                    <div class="min-w-0">
+                      <label class="block text-[10px] text-slate-400 mb-1">Year / Status</label>
+                      <input id="new-edu-per" placeholder="e.g. 2021 / Final Year" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+                    </div>
+                    <div class="flex items-end min-w-0">
+                      <button onclick="addEducation()" class="w-full py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold hover:bg-emerald-400 transition">Add Education</button>
+                    </div>
                   </div>
                 </div>
-                <button onclick="addEducation()" class="px-4 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold hover:bg-emerald-400 transition">Add Education</button>
-                <div class="space-y-2 pt-1 max-h-60 overflow-y-auto pr-1">
-                  ${state.about.educations.map(ed => `
-                    <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1.5">
-                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                        <input id="ed-deg-${ed.id}" value="${escapeHtml(ed.degree)}" placeholder="Degree Name" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/>
-                        <input id="ed-inst-${ed.id}" value="${escapeHtml(ed.institution)}" placeholder="Institute" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/>
-                        <input id="ed-dept-${ed.id}" value="${escapeHtml(ed.groupDept || ed.focus || '')}" placeholder="Group / Dept" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/>
-                        <div class="flex gap-1.5">
-                          <input id="ed-gpa-${ed.id}" value="${escapeHtml(ed.gpa || '')}" placeholder="GPA / CGPA" class="flex-1 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/>
-                          <input id="ed-per-${ed.id}" value="${escapeHtml(ed.period || '')}" placeholder="Year" class="w-20 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/>
+
+                <div class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                  ${state.about.educations.map((ed, idx) => `
+                    <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
+                      <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800/80">
+                        <span class="text-[11px] font-semibold text-sky-300 truncate">#${idx + 1} · ${escapeHtml(ed.degree)}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <button onclick="updateEducation('${ed.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[11px] font-semibold hover:bg-sky-500 hover:text-slate-950 transition">Save</button>
+                          <button onclick="deleteEducation('${ed.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[11px] font-semibold hover:bg-rose-500 hover:text-white transition">Delete</button>
                         </div>
                       </div>
-                      <div class="flex justify-end gap-1.5">
-                        <button onclick="updateEducation('${ed.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[11px] font-semibold hover:bg-sky-500 hover:text-slate-950 transition">Save</button>
-                        <button onclick="deleteEducation('${ed.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[11px] font-semibold hover:bg-rose-500 hover:text-white transition">Delete</button>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="min-w-0">
+                          <label class="block text-[10px] text-slate-500 mb-0.5">Degree Name</label>
+                          <input id="ed-deg-${ed.id}" value="${escapeHtml(ed.degree)}" class="w-full min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+                        </div>
+                        <div class="min-w-0">
+                          <label class="block text-[10px] text-slate-500 mb-0.5">Institute</label>
+                          <input id="ed-inst-${ed.id}" value="${escapeHtml(ed.institution)}" class="w-full min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+                        </div>
+                        <div class="min-w-0">
+                          <label class="block text-[10px] text-slate-500 mb-0.5">Group / Dept</label>
+                          <input id="ed-dept-${ed.id}" value="${escapeHtml(ed.groupDept || ed.focus || '')}" class="w-full min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 min-w-0">
+                          <div class="min-w-0">
+                            <label class="block text-[10px] text-slate-500 mb-0.5">GPA / CGPA</label>
+                            <input id="ed-gpa-${ed.id}" value="${escapeHtml(ed.gpa || '')}" placeholder="GPA" class="w-full min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+                          </div>
+                          <div class="min-w-0">
+                            <label class="block text-[10px] text-slate-500 mb-0.5">Year / Status</label>
+                            <input id="ed-per-${ed.id}" value="${escapeHtml(ed.period || '')}" placeholder="Year" class="w-full min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   `).join('')}
@@ -895,6 +933,7 @@
           document.getElementById('passcode-modal').classList.add('hidden');
           document.getElementById('passcode-error').classList.add('hidden');
           document.getElementById('passcode-input').value = '';
+          window.__adminOpen = true;
           document.getElementById('admin-panel').classList.remove('hidden');
           renderAdminContent();
           refreshIcons();
@@ -907,6 +946,9 @@
     });
     document.getElementById('close-admin-btn').addEventListener('click', () => {
       document.getElementById('admin-panel').classList.add('hidden');
+      window.__adminOpen = false;
+      if (window.__resumeConstellation) window.__resumeConstellation();
+      if (window.__resume4D) window.__resume4D();
     });
     document.getElementById('admin-reset-btn').addEventListener('click', async () => {
       try {
@@ -1109,9 +1151,10 @@
         }
         ctx.restore();
 
-        if (homeVisible) requestAnimationFrame(frame);
+        if (homeVisible && !window.__adminOpen) requestAnimationFrame(frame);
       }
       let homeVisible = true;
+      window.__resume4D = () => { if (homeVisible && !window.__adminOpen) requestAnimationFrame(frame); };
       if ('IntersectionObserver' in window && homeEl) {
         new IntersectionObserver((entries) => {
           const vis = entries[0].isIntersecting;
