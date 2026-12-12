@@ -28,12 +28,12 @@
         <span class="font-display font-bold tracking-tight text-white text-base sm:text-lg" id="nav-brand-name">Sani Alam</span>
       </a>
 
-      <nav class="hidden md:flex items-center gap-10 lg:gap-16 xl:gap-20 text-sm font-medium text-slate-200 md:absolute md:left-1/2 md:-translate-x-1/2 whitespace-nowrap">
-        <a href="#home" class="hover:text-sky-400 transition">Home</a>
-        <a href="#skills" class="hover:text-sky-400 transition">Skills</a>
-        <a href="#projects" class="hover:text-sky-400 transition">Projects</a>
-        <a href="#about" class="hover:text-sky-400 transition">About Me</a>
-        <a href="#contact" class="px-4 py-1.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/35 hover:bg-sky-400 hover:text-slate-950 font-semibold transition">Contact Me</a>
+      <nav id="desktop-nav" class="hidden md:flex items-center gap-10 lg:gap-16 xl:gap-20 text-sm font-medium text-slate-300 md:absolute md:left-1/2 md:-translate-x-1/2 whitespace-nowrap">
+        <a href="#home" data-section="home" class="nav-link hover:text-sky-400 transition-colors duration-200">Home</a>
+        <a href="#skills" data-section="skills" class="nav-link hover:text-sky-400 transition-colors duration-200">Skills</a>
+        <a href="#projects" data-section="projects" class="nav-link hover:text-sky-400 transition-colors duration-200">Projects</a>
+        <a href="#about" data-section="about" class="nav-link hover:text-sky-400 transition-colors duration-200">About Me</a>
+        <a href="#contact" data-section="contact" class="nav-link nav-contact px-4 py-1.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/35 hover:bg-sky-400 hover:text-slate-950 font-semibold transition-all duration-200">Contact Me</a>
       </nav>
 
       <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800 z-10" aria-label="Toggle Menu">
@@ -215,35 +215,25 @@
         </div>
 
         <div class="lg:col-span-7 reveal reveal-right">
-          <form id="quote-form" class="glass-card rounded-2xl p-4 sm:p-5 space-y-2.5">
-            <h3 class="text-base font-bold text-white">Send a Project Quote</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <form id="quote-form" class="glass-card rounded-2xl p-5 sm:p-6 space-y-3">
+            <h3 class="text-base sm:text-lg font-bold text-white">Send a Quote</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-[11px] font-medium text-slate-400 mb-1">Your Name</label>
-                <input id="q-name" type="text" required placeholder="John Doe" class="w-full px-3 py-1.5 rounded-xl bg-slate-950/85 border border-slate-700/80 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400" />
+                <input id="q-name" type="text" required placeholder="John Doe" class="w-full px-3.5 py-2 rounded-xl bg-slate-950/85 border border-slate-700/80 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400" />
               </div>
               <div>
                 <label class="block text-[11px] font-medium text-slate-400 mb-1">Your Email</label>
-                <input id="q-email" type="email" required placeholder="john@example.com" class="w-full px-3 py-1.5 rounded-xl bg-slate-950/85 border border-slate-700/80 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400" />
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-medium text-slate-400 mb-1">Project Type</label>
-                <input id="q-subject" type="text" required placeholder="Full-Stack Web App / AI Integration" class="w-full px-3 py-1.5 rounded-xl bg-slate-950/85 border border-slate-700/80 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-medium text-slate-400 mb-1">Estimated Budget</label>
-                <input id="q-budget" type="text" placeholder="e.g. $500 - $1,500" class="w-full px-3 py-1.5 rounded-xl bg-slate-950/85 border border-slate-700/80 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400" />
+                <input id="q-email" type="email" required placeholder="john@example.com" class="w-full px-3.5 py-2 rounded-xl bg-slate-950/85 border border-slate-700/80 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400" />
               </div>
             </div>
             <div>
-              <label class="block text-[11px] font-medium text-slate-400 mb-1">Project Details</label>
-              <textarea id="q-message" rows="2" required placeholder="Tell me about your timeline, features, and goals..." class="w-full px-3 py-1.5 rounded-xl bg-slate-950/85 border border-slate-700/80 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400"></textarea>
+              <label class="block text-[11px] font-medium text-slate-400 mb-1">Message</label>
+              <textarea id="q-message" rows="4" required placeholder="Write your message or project inquiry..." class="w-full px-3.5 py-2 rounded-xl bg-slate-950/85 border border-slate-700/80 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400"></textarea>
             </div>
             <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-400 via-blue-500 to-blue-600 text-slate-950 font-bold text-xs sm:text-sm hover:opacity-95 transition flex items-center justify-center gap-2 shadow-lg shadow-sky-500/20">
-              <i data-lucide="mail" class="w-4 h-4"></i>
-              <span>Send Quote to Email</span>
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Send Quote</span>
             </button>
             <p id="quote-status" class="hidden text-xs text-emerald-400 font-medium text-center pt-0.5"></p>
           </form>

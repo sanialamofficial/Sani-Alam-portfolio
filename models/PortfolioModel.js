@@ -16,9 +16,9 @@ function buildDefaultState() {
       heroImage: '/images/about-hero.jpg',
       bio: 'Final-year Computer Science & Engineering student at AIUB (Information Systems major, Computer Vision & Software Requirement Engineering minor). I build production full-stack apps and research explainable medical AI and riverside erosion forecasting.',
       educations: [
-        { id: 'ed1', degree: 'B.Sc. in Computer Science & Engineering', institution: 'AIUB', period: 'Final Year', focus: 'Major: Information Systems | Minor: CVPR & SRE' },
-        { id: 'ed2', degree: 'Higher Secondary Certificate (HSC)', institution: 'Science Group', period: 'Completed', focus: 'Mathematics, Physics & ICT' },
-        { id: 'ed3', degree: 'Secondary School Certificate (SSC)', institution: 'Science Group', period: 'Completed', focus: 'Science & General Mathematics' }
+        { id: 'ed1', degree: 'B.Sc. in Computer Science & Engineering', institution: 'American International University-Bangladesh (AIUB)', groupDept: 'Information Systems (Minor: CVPR & SRE)', gpa: '', period: 'Final Year' },
+        { id: 'ed2', degree: 'Higher Secondary Certificate (HSC)', institution: 'College', groupDept: 'Science', gpa: '', period: 'Completed' },
+        { id: 'ed3', degree: 'Secondary School Certificate (SSC)', institution: 'High School', groupDept: 'Science', gpa: '', period: 'Completed' }
       ],
       achievements: [
         'Founder of GoOnline Agency — delivering B2B SaaS automation & GoHighLevel CRM setups',

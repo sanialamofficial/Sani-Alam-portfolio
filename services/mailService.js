@@ -31,8 +31,7 @@ async function sendQuoteEmail(quote) {
         <h2 style="color:#38bdf8;margin-top:0;">New Project Quote Request</h2>
         <p><strong>Name:</strong> ${quote.name}</p>
         <p><strong>Email:</strong> ${quote.email}</p>
-        <p><strong>Project Type:</strong> ${quote.subject}</p>
-        <p><strong>Budget:</strong> ${quote.budget || 'Not specified'}</p>
+        ${quote.subject ? `<p><strong>Subject:</strong> ${quote.subject}</p>` : ''}
         <hr style="border-color:#1e293b;" />
         <p style="white-space:pre-line;">${quote.message}</p>
       </div>

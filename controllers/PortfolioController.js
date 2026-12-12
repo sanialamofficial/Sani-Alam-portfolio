@@ -24,13 +24,13 @@ exports.getPublicState = async (req, res) => {
 exports.submitQuote = async (req, res) => {
   try {
     const { name, email, subject, budget, message } = req.body || {};
-    if (!name || !email || !subject || !message) {
-      return res.status(400).json({ ok: false, error: 'Name, email, project type, and details are required.' });
+    if (!name || !email || !message) {
+      return res.status(400).json({ ok: false, error: 'Name, email, and message are required.' });
     }
     const saved = await PortfolioModel.addQuote({
       name: String(name).trim(),
       email: String(email).trim(),
-      subject: String(subject).trim(),
+      subject: String(subject || 'Portfolio Inquiry').trim(),
       budget: String(budget || '').trim(),
       message: String(message).trim(),
     });

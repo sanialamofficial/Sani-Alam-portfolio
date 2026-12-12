@@ -201,15 +201,22 @@
       }
       document.getElementById('about-bio').textContent = state.about.bio;
 
-      document.getElementById('about-education-list').innerHTML = state.about.educations.map(ed => `
-        <div class="p-2 rounded-lg bg-black/75 border border-sky-500/15">
-          <div class="flex flex-wrap items-center justify-between gap-1">
+      document.getElementById('about-education-list').innerHTML = state.about.educations.map(ed => {
+        const dept = ed.groupDept || ed.focus || '';
+        const gpa = ed.gpa || '';
+        return `
+        <div class="p-2 rounded-lg bg-black/75 border border-sky-500/15 space-y-0.5">
+          <div class="flex items-start justify-between gap-1.5">
             <h4 class="font-semibold text-white text-[11px] leading-tight">${escapeHtml(ed.degree)}</h4>
-            <span class="text-[10px] font-mono-code text-sky-400">${escapeHtml(ed.period)}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              ${gpa ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-[9px] font-mono-code text-sky-300">${escapeHtml(gpa)}</span>` : ''}
+              ${ed.period ? `<span class="text-[10px] font-mono-code text-slate-400">${escapeHtml(ed.period)}</span>` : ''}
+            </div>
           </div>
-          <p class="text-[10px] text-blue-300 mt-0.5">${escapeHtml(ed.institution)}${ed.focus ? ' · ' + escapeHtml(ed.focus) : ''}</p>
+          <p class="text-[10px] text-blue-300 leading-tight">${escapeHtml(ed.institution)}${dept ? ` <span class="text-slate-400">·</span> <span class="text-slate-300">${escapeHtml(dept)}</span>` : ''}</p>
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       document.getElementById('about-achievements-list').innerHTML = state.about.achievements.map(a => `
         <li class="flex items-start gap-2.5">
@@ -356,23 +363,27 @@
               </div>
               <div class="pt-2 border-t border-slate-800 space-y-2">
                 <p class="text-xs font-semibold text-sky-400">Education (Add, Edit, or Delete)</p>
-                <input id="new-edu-deg" placeholder="Degree (e.g. HSC Science)" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
-                <div class="flex gap-2">
-                  <input id="new-edu-inst" placeholder="Institution" class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
-                  <input id="new-edu-per" placeholder="Years" class="w-28 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
-                  <button onclick="addEducation()" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold">Add</button>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input id="new-edu-deg" placeholder="Degree Name (e.g. B.Sc. in CSE / HSC)" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                  <input id="new-edu-inst" placeholder="Institute Name" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                  <input id="new-edu-dept" placeholder="Group / Dept (e.g. Science / CSE)" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                  <div class="flex gap-2">
+                    <input id="new-edu-gpa" placeholder="GPA / CGPA" class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                    <input id="new-edu-per" placeholder="Year / Status" class="w-24 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                  </div>
                 </div>
-                <input id="new-edu-focus" placeholder="Focus / Subjects (optional)" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
-                <div class="space-y-2 pt-1 max-h-56 overflow-y-auto pr-1">
+                <button onclick="addEducation()" class="px-4 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold hover:bg-emerald-400 transition">Add Education</button>
+                <div class="space-y-2 pt-1 max-h-60 overflow-y-auto pr-1">
                   ${state.about.educations.map(ed => `
                     <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1.5">
-                      <div class="flex gap-2">
-                        <input id="ed-deg-${ed.id}" value="${escapeHtml(ed.degree)}" placeholder="Degree" class="flex-1 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/>
-                        <input id="ed-per-${ed.id}" value="${escapeHtml(ed.period)}" placeholder="Period" class="w-24 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/>
-                      </div>
-                      <div class="flex gap-2">
-                        <input id="ed-inst-${ed.id}" value="${escapeHtml(ed.institution)}" placeholder="Institution" class="flex-1 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/>
-                        <input id="ed-foc-${ed.id}" value="${escapeHtml(ed.focus || '')}" placeholder="Focus / Subjects" class="flex-1 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        <input id="ed-deg-${ed.id}" value="${escapeHtml(ed.degree)}" placeholder="Degree Name" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/>
+                        <input id="ed-inst-${ed.id}" value="${escapeHtml(ed.institution)}" placeholder="Institute" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/>
+                        <input id="ed-dept-${ed.id}" value="${escapeHtml(ed.groupDept || ed.focus || '')}" placeholder="Group / Dept" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/>
+                        <div class="flex gap-1.5">
+                          <input id="ed-gpa-${ed.id}" value="${escapeHtml(ed.gpa || '')}" placeholder="GPA / CGPA" class="flex-1 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/>
+                          <input id="ed-per-${ed.id}" value="${escapeHtml(ed.period || '')}" placeholder="Year" class="w-20 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/>
+                        </div>
                       </div>
                       <div class="flex justify-end gap-1.5">
                         <button onclick="updateEducation('${ed.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[11px] font-semibold hover:bg-sky-500 hover:text-slate-950 transition">Save</button>
@@ -625,10 +636,11 @@
     window.addEducation = () => {
       const degree = document.getElementById('new-edu-deg').value.trim();
       const institution = document.getElementById('new-edu-inst').value.trim();
+      const groupDept = (document.getElementById('new-edu-dept')?.value || '').trim();
+      const gpa = (document.getElementById('new-edu-gpa')?.value || '').trim();
       const period = document.getElementById('new-edu-per').value.trim();
-      const focus = (document.getElementById('new-edu-focus')?.value || '').trim();
       if (!degree || !institution) return;
-      state.about.educations.push({ id: 'edu_' + Date.now(), degree, institution, period, focus });
+      state.about.educations.push({ id: 'edu_' + Date.now(), degree, institution, groupDept, gpa, period });
       saveState(); renderAll(); renderAdminContent(); showToast('Education added!');
     };
 
@@ -636,9 +648,11 @@
       const ed = state.about.educations.find(e => e.id === id);
       if (!ed) return;
       ed.degree = document.getElementById(`ed-deg-${id}`).value.trim() || ed.degree;
-      ed.period = document.getElementById(`ed-per-${id}`).value.trim();
       ed.institution = document.getElementById(`ed-inst-${id}`).value.trim() || ed.institution;
-      ed.focus = document.getElementById(`ed-foc-${id}`).value.trim();
+      ed.groupDept = document.getElementById(`ed-dept-${id}`).value.trim();
+      ed.gpa = document.getElementById(`ed-gpa-${id}`).value.trim();
+      ed.period = document.getElementById(`ed-per-${id}`).value.trim();
+      delete ed.focus;
       saveState(); renderAll(); renderAdminContent(); showToast('Education updated!');
     };
 
@@ -726,6 +740,21 @@
     }
 
     let revealObserver = null;
+    function setActiveNav(sectionId) {
+      document.querySelectorAll('#desktop-nav .nav-link').forEach(link => {
+        const isTarget = link.dataset.section === sectionId;
+        if (link.classList.contains('nav-contact')) {
+          link.className = isTarget
+            ? 'nav-link nav-contact px-4 py-1.5 rounded-full bg-sky-400 text-slate-950 border border-sky-300 font-bold shadow-md shadow-sky-500/30 transition-all duration-200'
+            : 'nav-link nav-contact px-4 py-1.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/35 hover:bg-sky-400 hover:text-slate-950 font-semibold transition-all duration-200';
+        } else {
+          link.className = isTarget
+            ? 'nav-link text-sky-400 font-semibold transition-colors duration-200'
+            : 'nav-link text-slate-300 hover:text-sky-400 transition-colors duration-200';
+        }
+      });
+    }
+
     function revealSection(secEl) {
       if (!secEl) return;
       secEl.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
@@ -743,12 +772,23 @@
         entries.forEach(entry => {
           if (entry.isIntersecting) {
             revealSection(entry.target);
+            if (entry.intersectionRatio >= 0.35 || entry.target.id) {
+              setActiveNav(entry.target.id);
+            }
           } else if (entry.boundingClientRect.top > window.innerHeight || entry.boundingClientRect.bottom < 0) {
             entry.target.querySelectorAll('.reveal').forEach(el => el.classList.remove('visible'));
           }
         });
-      }, { threshold: 0.15, rootMargin: '0px' });
+      }, { threshold: [0.08, 0.4], rootMargin: '0px 0px -20px 0px' });
       sections.forEach(sec => revealObserver.observe(sec));
+
+      document.querySelectorAll('#desktop-nav .nav-link').forEach(link => {
+        if (link.dataset.navBound) return;
+        link.dataset.navBound = '1';
+        link.addEventListener('click', () => {
+          if (link.dataset.section) setActiveNav(link.dataset.section);
+        });
+      });
     }
 
     document.getElementById('mobile-menu-btn').addEventListener('click', () => {
@@ -777,8 +817,6 @@
       const payload = {
         name: document.getElementById('q-name').value.trim(),
         email: document.getElementById('q-email').value.trim(),
-        subject: document.getElementById('q-subject').value.trim(),
-        budget: document.getElementById('q-budget').value.trim(),
         message: document.getElementById('q-message').value.trim(),
       };
       const st = document.getElementById('quote-status');
