@@ -58,14 +58,14 @@
     /* Snappy GPU-Accelerated Scroll Reveal Animations */
     .reveal {
       opacity: 0;
-      transform: translate3d(0, 20px, 0);
+      transform: translate3d(0, 32px, 0);
       will-change: opacity, transform;
       transition:
-        opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+        opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .reveal.reveal-left { transform: translate3d(-36px, 0, 0); }
-    .reveal.reveal-right { transform: translate3d(36px, 0, 0); }
+    .reveal.reveal-left { transform: translate3d(-72px, 0, 0); }
+    .reveal.reveal-right { transform: translate3d(72px, 0, 0); }
     .reveal.visible {
       opacity: 1;
       transform: translate3d(0, 0, 0);
@@ -76,7 +76,7 @@
       background: linear-gradient(145deg, rgba(10, 23, 54, 0.86), rgba(4, 11, 28, 0.92));
       border: 1px solid rgba(59, 130, 246, 0.25);
       box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.7);
-      transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s ease-out, border-color 0.16s ease-out, box-shadow 0.16s ease-out;
+      transition: opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1), transform 0.72s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.16s ease-out, box-shadow 0.16s ease-out;
     }
     .glass-card:hover {
       transform: translateY(-6px);
