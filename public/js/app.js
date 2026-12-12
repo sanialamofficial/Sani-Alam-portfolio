@@ -268,17 +268,28 @@
 
     function renderProjects() {
       const visibleProjects = state.projects.filter(p => p.showProject);
-      document.getElementById('projects-grid').innerHTML = visibleProjects.map((p, idx) => `
+      document.getElementById('projects-grid').innerHTML = visibleProjects.map((p, idx) => {
+        const stackList = Array.isArray(p.stack)
+          ? p.stack.filter(Boolean)
+          : String(p.stack || '').split(',').map(s => s.trim()).filter(Boolean);
+        return `
         <article style="transition-delay: ${(idx % 3) * 70}ms" class="reveal ${idx % 3 === 0 ? 'reveal-left' : (idx % 3 === 2 ? 'reveal-right' : '')} glass-card rounded-2xl p-3.5 flex flex-col justify-between gap-2">
-          <div class="space-y-1.5">
+          <div class="space-y-2">
             <div class="flex items-start justify-between gap-2">
               <h3 class="text-sm sm:text-base font-bold text-white leading-snug">${escapeHtml(p.title)}</h3>
               <span class="p-1.5 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-400/20 shrink-0"><i data-lucide="folder-git-2" class="w-3.5 h-3.5"></i></span>
             </div>
             <p class="text-xs text-slate-300 leading-snug line-clamp-2">${escapeHtml(p.description)}</p>
-            <div class="flex flex-wrap gap-1 pt-0.5">
-              ${p.stack.map(t => `<span class="px-2 py-0.5 rounded-md bg-[#030a1c]/75 border border-blue-500/25 text-[10px] font-mono-code text-sky-300">${escapeHtml(t)}</span>`).join('')}
-            </div>
+            ${stackList.length ? `
+              <div class="pt-0.5 space-y-1">
+                <p class="text-[10px] font-mono-code uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                  <i data-lucide="layers" class="w-3 h-3 text-sky-400"></i>
+                  <span>Tech Stack</span>
+                </p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${stackList.map(t => `<span class="px-2 py-0.5 rounded-md bg-sky-500/10 border border-sky-400/30 text-[11px] font-mono-code text-sky-200">${escapeHtml(t)}</span>`).join('')}
+                </div>
+              </div>` : ''}
           </div>
           <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
             ${p.showLive && p.liveUrl ? `
@@ -293,7 +304,8 @@
               </a>` : ''}
           </div>
         </article>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function renderContacts() {
@@ -472,27 +484,64 @@
           <div class="bg-slate-900/60 p-5 rounded-2xl border border-slate-800 space-y-3">
             <h4 class="font-bold text-white text-sm">Add New Project</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input id="new-pr-title" placeholder="Project Title" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
-              <input id="new-pr-stack" placeholder="Stack (comma-separated, e.g. React, Node, PostgreSQL)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
-              <input id="new-pr-live" placeholder="Live Demo URL (https://...)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
-              <input id="new-pr-git" placeholder="GitHub Repo URL (https://...)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+              <div class="min-w-0">
+                <label class="block text-[10px] text-slate-400 mb-1">Project Title</label>
+                <input id="new-pr-title" placeholder="e.g. SkyFlow AI CRM" class="w-full min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-[10px] text-slate-400 mb-1">Tech Stack (comma-separated)</label>
+                <input id="new-pr-stack" placeholder="e.g. React, Node.js, PostgreSQL" class="w-full min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-[10px] text-slate-400 mb-1">Live Demo URL</label>
+                <input id="new-pr-live" placeholder="https://..." class="w-full min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-[10px] text-slate-400 mb-1">GitHub Repo URL</label>
+                <input id="new-pr-git" placeholder="https://github.com/..." class="w-full min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+              </div>
             </div>
-            <textarea id="new-pr-desc" rows="2" placeholder="Short project description..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
-            <button onclick="addProject()" class="px-5 py-2 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs hover:bg-sky-300">Add Project</button>
+            <div class="min-w-0">
+              <label class="block text-[10px] text-slate-400 mb-1">Description</label>
+              <textarea id="new-pr-desc" rows="2" placeholder="Short project description..." class="w-full min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"></textarea>
+            </div>
+            <button onclick="addProject()" class="px-5 py-2 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs hover:bg-sky-300 transition">Add Project</button>
           </div>
           <div class="space-y-3">
-            ${state.projects.map(p => `
+            ${state.projects.map((p, idx) => `
               <div class="p-4 rounded-2xl bg-[#04091a]/85 border border-slate-800 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h5 class="font-bold text-white text-sm">${escapeHtml(p.title)}</h5>
-                  <div class="flex flex-wrap items-center gap-2 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
+                  <h5 class="font-bold text-sky-300 text-sm truncate">#${idx + 1} · ${escapeHtml(p.title)}</h5>
+                  <div class="flex flex-wrap items-center gap-1.5 text-xs">
                     <button onclick="toggleProj('${p.id}', 'showProject')" class="px-2.5 py-1 rounded-lg ${p.showProject ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${p.showProject ? 'Visible' : 'Hidden'}</button>
                     <button onclick="toggleProj('${p.id}', 'showLive')" class="px-2.5 py-1 rounded-lg ${p.showLive ? 'bg-sky-500/20 text-sky-300' : 'bg-slate-800 text-slate-400'}">Live: ${p.showLive ? 'ON' : 'OFF'}</button>
                     <button onclick="toggleProj('${p.id}', 'showGit')" class="px-2.5 py-1 rounded-lg ${p.showGit ? 'bg-indigo-500/20 text-blue-300' : 'bg-slate-800 text-slate-400'}">Git: ${p.showGit ? 'ON' : 'OFF'}</button>
-                    <button onclick="deleteProject('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500 hover:text-white">Delete</button>
+                    <button onclick="updateProject('${p.id}')" class="px-3 py-1 rounded-lg bg-sky-400 text-slate-950 font-bold hover:bg-sky-300 transition">Save</button>
+                    <button onclick="deleteProject('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500 hover:text-white transition">Delete</button>
                   </div>
                 </div>
-                <textarea onchange="updateProjDesc('${p.id}', this.value)" rows="2" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300">${escapeHtml(p.description)}</textarea>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="min-w-0">
+                    <label class="block text-[10px] text-slate-400 mb-1">Project Title</label>
+                    <input id="pr-title-${p.id}" value="${escapeHtml(p.title)}" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+                  </div>
+                  <div class="min-w-0">
+                    <label class="block text-[10px] text-slate-400 mb-1">Tech Stack (comma-separated)</label>
+                    <input id="pr-stack-${p.id}" value="${escapeHtml((Array.isArray(p.stack) ? p.stack : []).join(', '))}" placeholder="e.g. React, Node.js, PostgreSQL" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+                  </div>
+                  <div class="min-w-0">
+                    <label class="block text-[10px] text-slate-400 mb-1">Live Demo URL</label>
+                    <input id="pr-live-${p.id}" value="${escapeHtml(p.liveUrl || '')}" placeholder="https://..." class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+                  </div>
+                  <div class="min-w-0">
+                    <label class="block text-[10px] text-slate-400 mb-1">GitHub Repo URL</label>
+                    <input id="pr-git-${p.id}" value="${escapeHtml(p.gitUrl || '')}" placeholder="https://github.com/..." class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+                  </div>
+                </div>
+                <div class="min-w-0">
+                  <label class="block text-[10px] text-slate-400 mb-1">Description</label>
+                  <textarea id="pr-desc-${p.id}" rows="2" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-300 focus:outline-none focus:border-sky-400">${escapeHtml(p.description)}</textarea>
+                </div>
               </div>
             `).join('')}
           </div>
@@ -730,6 +779,21 @@
     window.toggleProj = (id, key) => {
       const p = state.projects.find(x => x.id === id);
       if (p) { p[key] = !p[key]; saveState(); renderAll(); renderAdminContent(); }
+    };
+
+    window.updateProject = (id) => {
+      const p = state.projects.find(x => x.id === id);
+      if (!p) return;
+      const oldLive = (p.liveUrl || '').trim();
+      const oldGit = (p.gitUrl || '').trim();
+      p.title = document.getElementById(`pr-title-${id}`).value.trim() || p.title;
+      p.stack = document.getElementById(`pr-stack-${id}`).value.split(',').map(s => s.trim()).filter(Boolean);
+      p.liveUrl = document.getElementById(`pr-live-${id}`).value.trim();
+      p.gitUrl = document.getElementById(`pr-git-${id}`).value.trim();
+      p.description = document.getElementById(`pr-desc-${id}`).value.trim();
+      if (!oldLive && p.liveUrl) p.showLive = true;
+      if (!oldGit && p.gitUrl) p.showGit = true;
+      saveState(); renderAll(); renderAdminContent(); showToast('Project updated!');
     };
 
     window.updateProjDesc = (id, val) => {
