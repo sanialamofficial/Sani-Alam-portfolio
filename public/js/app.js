@@ -622,11 +622,31 @@
             </div>
             <button onclick="addProject()" class="px-5 py-2 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs hover:bg-sky-300 transition">Add Project</button>
           </div>
-          <div class="space-y-3">
+          <div class="space-y-3" id="admin-projects-list">
+            <div class="flex items-center justify-between px-1">
+              <p class="text-xs font-semibold text-sky-400">Rank & Edit Projects (Drag ⠿ handle or use ↑ ↓ for 1st → Last order)</p>
+              <span class="text-[11px] font-mono-code text-slate-400">${state.projects.length} total</span>
+            </div>
             ${state.projects.map((p, idx) => `
-              <div class="p-4 rounded-2xl bg-[#04091a]/85 border border-slate-800 space-y-3">
+              <div data-proj-admin-idx="${idx}"
+                   ondragover="handleProjDragOver(event)"
+                   ondragenter="handleProjDragEnter(event)"
+                   ondragleave="handleProjDragLeave(event)"
+                   ondrop="handleProjDrop(event, ${idx})"
+                   ondragend="handleProjDragEnd(event)"
+                   class="admin-proj-item p-4 rounded-2xl bg-[#04091a]/85 border border-slate-800 space-y-3 transition-all duration-150">
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
-                  <h5 class="font-bold text-sky-300 text-sm truncate">#${idx + 1} · ${escapeHtml(p.title)}</h5>
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span onmousedown="enableProjDrag(this)" onmouseup="disableProjDrag(this)" title="Drag to reorder" class="proj-drag-handle inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 hover:text-sky-300 hover:border-sky-400/50 cursor-grab active:cursor-grabbing select-none shrink-0">
+                      <i data-lucide="grip-vertical" class="w-3.5 h-3.5"></i>
+                      <span class="text-[11px] font-mono-code font-bold">#${idx + 1}</span>
+                    </span>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" onclick="moveProjectRank(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Move Up" class="p-1 rounded-md bg-slate-800 text-slate-300 hover:text-sky-300 disabled:opacity-30 disabled:pointer-events-none"><i data-lucide="arrow-up" class="w-3.5 h-3.5"></i></button>
+                      <button type="button" onclick="moveProjectRank(${idx}, 1)" ${idx === state.projects.length - 1 ? 'disabled' : ''} title="Move Down" class="p-1 rounded-md bg-slate-800 text-slate-300 hover:text-sky-300 disabled:opacity-30 disabled:pointer-events-none"><i data-lucide="arrow-down" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                    <h5 class="font-bold text-sky-300 text-sm truncate">${escapeHtml(p.title)}</h5>
+                  </div>
                   <div class="flex flex-wrap items-center gap-1.5 text-xs">
                     <button onclick="toggleProj('${p.id}', 'showProject')" class="px-2.5 py-1 rounded-lg ${p.showProject ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${p.showProject ? 'Visible' : 'Hidden'}</button>
                     <button onclick="toggleProj('${p.id}', 'showLive')" class="px-2.5 py-1 rounded-lg ${p.showLive ? 'bg-sky-500/20 text-sky-300' : 'bg-slate-800 text-slate-400'}">Live: ${p.showLive ? 'ON' : 'OFF'}</button>
@@ -919,6 +939,62 @@
     window.deleteProject = (id) => {
       state.projects = state.projects.filter(p => p.id !== id);
       saveState(); renderAll(); renderAdminContent();
+    };
+
+    let dragProjIndex = null;
+    window.enableProjDrag = (handleEl) => {
+      const card = handleEl.closest('.admin-proj-item');
+      if (!card) return;
+      card.draggable = true;
+      card.ondragstart = (e) => {
+        dragProjIndex = Number(card.dataset.projAdminIdx);
+        card.classList.add('opacity-50');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', String(dragProjIndex));
+        }
+      };
+    };
+    window.disableProjDrag = (handleEl) => {
+      const card = handleEl.closest('.admin-proj-item');
+      if (card) card.draggable = false;
+    };
+    window.handleProjDragOver = (e) => {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+    };
+    window.handleProjDragEnter = (e) => {
+      const card = e.currentTarget;
+      if (Number(card.dataset.projAdminIdx) !== dragProjIndex) {
+        card.classList.add('border-sky-400', 'ring-1', 'ring-sky-400/50');
+      }
+    };
+    window.handleProjDragLeave = (e) => {
+      e.currentTarget.classList.remove('border-sky-400', 'ring-1', 'ring-sky-400/50');
+    };
+    window.handleProjDrop = (e, dropIdx) => {
+      e.preventDefault();
+      e.currentTarget.classList.remove('border-sky-400', 'ring-1', 'ring-sky-400/50');
+      if (dragProjIndex === null || dragProjIndex === dropIdx) return;
+      const [moved] = state.projects.splice(dragProjIndex, 1);
+      state.projects.splice(dropIdx, 0, moved);
+      dragProjIndex = null;
+      saveState(); renderAll(); renderAdminContent(); showToast('Project rank updated!');
+    };
+    window.handleProjDragEnd = (e) => {
+      e.currentTarget.draggable = false;
+      e.currentTarget.classList.remove('opacity-50');
+      document.querySelectorAll('.admin-proj-item').forEach(el => {
+        el.classList.remove('border-sky-400', 'ring-1', 'ring-sky-400/50');
+      });
+      dragProjIndex = null;
+    };
+    window.moveProjectRank = (idx, dir) => {
+      const target = idx + dir;
+      if (target < 0 || target >= state.projects.length) return;
+      const [moved] = state.projects.splice(idx, 1);
+      state.projects.splice(target, 0, moved);
+      saveState(); renderAll(); renderAdminContent(); showToast('Project rank updated!');
     };
 
     window.addContact = () => {

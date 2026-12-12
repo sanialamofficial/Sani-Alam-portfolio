@@ -14,7 +14,7 @@ function buildDefaultState() {
     },
     about: {
       heroImage: '/images/about-hero.jpg',
-      bio: 'Final-year Computer Science & Engineering student at AIUB (Information Systems major, Computer Vision & Software Requirement Engineering minor). I build production full-stack apps and research explainable medical AI and riverside erosion forecasting.',
+      bio: 'Results-driven Final-Year Computer Science & Engineering student at American International University-Bangladesh (AIUB) specializing in Full-Stack Web Development (Laravel, React, Node.js, PostgreSQL, MongoDB) and Applied AI/ML. Experienced in building scalable multi-role platforms, RESTful APIs, explainable medical AI pipelines, and B2B SaaS automation systems.',
       educations: [
         { id: 'ed1', degree: 'B.Sc. in Computer Science & Engineering', institution: 'American International University-Bangladesh (AIUB)', groupDept: 'Information Systems (Minor: CVPR & SRE)', gpa: '', period: 'Final Year' },
         { id: 'ed2', degree: 'Higher Secondary Certificate (HSC)', institution: 'College', groupDept: 'Science', gpa: '', period: 'Completed' },
