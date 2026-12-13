@@ -171,8 +171,11 @@
     }
 
     let activeSkillFilter = 'All';
+    let activeCertFilter = 'All';
+    let currentCertPage = 0;
     let activeAdminTab = 'profile';
     let pendingOtp = null;
+    let pendingCertFile = { dataUrl: '', mediaType: '' };
 
     // =========================================================
     // 4. RENDER PUBLIC PORTFOLIO
@@ -203,29 +206,35 @@
       }
       document.getElementById('about-bio').textContent = state.about.bio;
 
-      document.getElementById('about-education-list').innerHTML = state.about.educations.map(ed => {
-        const dept = ed.groupDept || ed.focus || '';
-        const gpa = ed.gpa || '';
-        return `
-        <div class="p-2 rounded-lg bg-black/75 border border-sky-500/15 space-y-0.5">
-          <div class="flex items-start justify-between gap-1.5">
-            <h4 class="font-semibold text-white text-[11px] leading-tight">${escapeHtml(ed.degree)}</h4>
-            <div class="flex items-center gap-1 shrink-0">
-              ${gpa ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-[9px] font-mono-code text-sky-300">${escapeHtml(gpa)}</span>` : ''}
-              ${ed.period ? `<span class="text-[10px] font-mono-code text-slate-400">${escapeHtml(ed.period)}</span>` : ''}
-            </div>
-          </div>
-          <p class="text-[10px] text-blue-300 leading-tight">${escapeHtml(ed.institution)}${dept ? ` <span class="text-slate-400">·</span> <span class="text-slate-300">${escapeHtml(dept)}</span>` : ''}</p>
-        </div>
-      `;
-      }).join('');
-
-      document.getElementById('about-achievements-list').innerHTML = state.about.achievements.map(a => `
-        <li class="flex items-start gap-2.5">
-          <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
-          <span>${escapeHtml(a)}</span>
-        </li>
-      `).join('');
+      const eduGrid = document.getElementById('education-grid');
+      if (eduGrid) {
+        eduGrid.innerHTML = (state.about.educations || []).map((ed, idx) => {
+          const dept = ed.groupDept || ed.focus || '';
+          const gpa = ed.gpa || '';
+          const dirClass = idx % 3 === 0 ? 'reveal-left' : (idx % 3 === 2 ? 'reveal-right' : '');
+          return `
+            <article style="transition-delay: ${(idx % 3) * 60}ms" class="reveal ${dirClass} glass-card rounded-2xl p-5 flex flex-col justify-between gap-3">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                  </span>
+                  <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                    ${gpa ? `<span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-[11px] font-mono-code font-semibold text-sky-300">GPA: ${escapeHtml(gpa)}</span>` : ''}
+                    ${ed.period ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-900/90 border border-slate-700 text-[11px] font-mono-code text-slate-300">${escapeHtml(ed.period)}</span>` : ''}
+                  </div>
+                </div>
+                <h3 class="text-base sm:text-lg font-bold text-white leading-snug">${escapeHtml(ed.degree)}</h3>
+                <p class="text-xs sm:text-sm text-sky-300 font-medium leading-snug">${escapeHtml(ed.institution)}</p>
+              </div>
+              ${dept ? `
+                <div class="pt-2.5 border-t border-slate-800/80">
+                  <p class="text-[11px] text-slate-300"><span class="text-slate-400 font-mono-code uppercase text-[10px] mr-1.5">Specialization:</span>${escapeHtml(dept)}</p>
+                </div>` : ''}
+            </article>
+          `;
+        }).join('');
+      }
 
       document.getElementById('about-interests-list').innerHTML = state.about.interests.map(i => `
         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-500/10 border border-sky-400/25 text-[10px] text-sky-200">
@@ -238,8 +247,10 @@
         <span class="px-2 py-0.5 rounded-md bg-blue-500/15 border border-blue-400/30 text-[10px] text-blue-200">${escapeHtml(h)}</span>
       `).join('');
 
+      if (!Array.isArray(state.certifications)) state.certifications = [];
       renderSkills();
       renderProjects();
+      renderCertifications();
       renderContacts();
       refreshIcons();
       observeReveals();
@@ -422,6 +433,152 @@
 
       updateProjectCoverflow();
     }
+
+    function getCertsPerPage() {
+      if (window.innerWidth >= 1024) return 8;
+      if (window.innerWidth >= 640) return 4;
+      return 2;
+    }
+
+    function isPdfMedia(c) {
+      const u = String(c.fileUrl || '');
+      return c.mediaType === 'pdf' || u.startsWith('data:application/pdf') || u.toLowerCase().endsWith('.pdf');
+    }
+
+    function renderCertifications(forceVisible = false) {
+      const list = (state.certifications || []).filter(c => c.showCert !== false);
+      const filtered = activeCertFilter === 'All'
+        ? list
+        : list.filter(c => (c.type || 'Certification') === activeCertFilter);
+
+      const perPage = getCertsPerPage();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+      if (currentCertPage >= totalPages) currentCertPage = totalPages - 1;
+      if (currentCertPage < 0) currentCertPage = 0;
+
+      const start = currentCertPage * perPage;
+      const pageItems = filtered.slice(start, start + perPage);
+      const grid = document.getElementById('certifications-grid');
+      if (!grid) return;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-8 text-center text-slate-400 text-xs sm:text-sm">No certifications or badges added yet. Add them anytime from the Owner Panel.</div>`;
+      } else {
+        grid.innerHTML = pageItems.map((c, idx) => {
+          const pdf = isPdfMedia(c);
+          const hasFile = Boolean(c.fileUrl);
+          const metaParts = [c.issueDate, c.certId ? `ID: ${c.certId}` : ''].filter(Boolean).join(' · ');
+          return `
+            <article style="transition-delay: ${(idx % 4) * 45}ms" class="reveal ${forceVisible ? 'visible ' : ''}${idx % 2 === 0 ? 'reveal-left' : 'reveal-right'} glass-card rounded-xl p-2.5 flex flex-col justify-between gap-2">
+              <div onclick="openCertLightbox('${escapeHtml(c.id)}')" class="relative h-24 rounded-lg overflow-hidden bg-[#060f24] border border-sky-500/20 flex items-center justify-center cursor-pointer group">
+                ${pdf ? `
+                  <div class="flex flex-col items-center justify-center gap-1 text-sky-300">
+                    <i data-lucide="file-text" class="w-7 h-7"></i>
+                    <span class="text-[10px] font-mono-code uppercase tracking-wider">PDF Certificate</span>
+                  </div>
+                ` : hasFile ? `
+                  <img src="${escapeHtml(c.fileUrl)}" alt="${escapeHtml(c.title)}" class="w-full h-full object-contain bg-white/95 p-1 group-hover:scale-105 transition duration-300" />
+                ` : `
+                  <div class="flex flex-col items-center justify-center gap-1 text-sky-400/70">
+                    <i data-lucide="award" class="w-7 h-7"></i>
+                    <span class="text-[10px] font-mono-code">${escapeHtml(c.type || 'Credential')}</span>
+                  </div>
+                `}
+                <button type="button" onclick="event.stopPropagation(); openCertLightbox('${escapeHtml(c.id)}')" class="absolute bottom-1.5 right-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-950/90 border border-white/15 text-[10px] font-semibold text-white hover:bg-sky-400 hover:text-slate-950 transition shadow">
+                  <i data-lucide="maximize-2" class="w-2.5 h-2.5"></i>
+                  <span>Enlarge</span>
+                </button>
+              </div>
+
+              <div class="space-y-0.5 min-w-0">
+                <p class="text-[9px] font-mono-code uppercase tracking-wider text-sky-400 truncate">${escapeHtml(c.category || c.type || 'Certification')}</p>
+                <h3 class="text-xs sm:text-[13px] font-bold text-white leading-tight line-clamp-1" title="${escapeHtml(c.title)}">${escapeHtml(c.title)}</h3>
+                <p class="text-[11px] text-slate-300 truncate">${escapeHtml(c.issuer || '')}</p>
+                ${metaParts ? `<p class="text-[10px] font-mono-code text-slate-400 truncate">${escapeHtml(metaParts)}</p>` : ''}
+              </div>
+
+              ${c.credentialUrl ? `
+                <div class="pt-1 border-t border-slate-800/80">
+                  <a href="${escapeHtml(c.credentialUrl)}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/10 border border-sky-400/40 text-[10px] font-semibold text-sky-300 hover:bg-sky-400 hover:text-slate-950 transition">
+                    <span>View Credential</span>
+                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                  </a>
+                </div>` : ''}
+            </article>
+          `;
+        }).join('');
+      }
+
+      const controls = document.getElementById('cert-page-controls');
+      const prevBtn = document.getElementById('cert-prev-btn');
+      const nextBtn = document.getElementById('cert-next-btn');
+      const label = document.getElementById('cert-page-label');
+      if (controls && prevBtn && nextBtn && label) {
+        if (totalPages <= 1) {
+          controls.classList.add('hidden');
+          controls.classList.remove('flex');
+        } else {
+          controls.classList.remove('hidden');
+          controls.classList.add('flex');
+          label.textContent = `${currentCertPage + 1} / ${totalPages}`;
+          prevBtn.disabled = currentCertPage === 0;
+          nextBtn.disabled = currentCertPage >= totalPages - 1;
+        }
+      }
+    }
+
+    window.openCertLightbox = (id) => {
+      const c = (state.certifications || []).find(x => x.id === id);
+      if (!c) return;
+      const modal = document.getElementById('cert-lightbox-modal');
+      const body = document.getElementById('cert-modal-body');
+      const idBadge = document.getElementById('cert-modal-id-badge');
+      const titleEl = document.getElementById('cert-modal-title');
+      const issuerEl = document.getElementById('cert-modal-issuer');
+      const dateEl = document.getElementById('cert-modal-date');
+      const credLink = document.getElementById('cert-modal-cred-link');
+      const pdfDl = document.getElementById('cert-modal-pdf-dl');
+
+      titleEl.textContent = c.title || 'Certification';
+      issuerEl.textContent = c.issuer || c.type || '';
+      dateEl.textContent = c.issueDate ? `· ${c.issueDate}` : '';
+      if (c.certId) {
+        idBadge.textContent = `Certificate ID: ${c.certId}`;
+        idBadge.classList.remove('hidden');
+      } else {
+        idBadge.classList.add('hidden');
+      }
+
+      if (c.credentialUrl) {
+        credLink.href = c.credentialUrl;
+        credLink.classList.remove('hidden');
+      } else {
+        credLink.classList.add('hidden');
+      }
+
+      const pdf = isPdfMedia(c);
+      if (pdf && c.fileUrl) {
+        body.innerHTML = `<iframe src="${escapeHtml(c.fileUrl)}" class="w-full h-[65vh] rounded-lg bg-white" title="${escapeHtml(c.title)}"></iframe>`;
+        pdfDl.href = c.fileUrl;
+        pdfDl.setAttribute('download', `${(c.title || 'certificate').replace(/[^a-z0-9_-]+/gi, '_')}.pdf`);
+        pdfDl.classList.remove('hidden');
+      } else if (c.fileUrl) {
+        body.innerHTML = `<img src="${escapeHtml(c.fileUrl)}" alt="${escapeHtml(c.title)}" class="max-w-full max-h-[68vh] object-contain rounded-lg bg-white p-1 shadow-xl" />`;
+        pdfDl.classList.add('hidden');
+      } else {
+        body.innerHTML = `<div class="py-16 text-center text-slate-400 text-sm">No certificate image or PDF uploaded for this credential yet.</div>`;
+        pdfDl.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      refreshIcons();
+    };
+
+    window.closeCertLightbox = () => {
+      document.getElementById('cert-lightbox-modal')?.classList.add('hidden');
+      const body = document.getElementById('cert-modal-body');
+      if (body) body.innerHTML = '';
+    };
 
     function renderContacts() {
       document.getElementById('contact-links-list').innerHTML = state.contacts.map((c, idx) => `
@@ -676,6 +833,119 @@
                 <div class="min-w-0">
                   <label class="block text-[10px] text-slate-400 mb-1">Description</label>
                   <textarea id="pr-desc-${p.id}" rows="2" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-300 focus:outline-none focus:border-sky-400">${escapeHtml(p.description)}</textarea>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (activeAdminTab === 'certifications') {
+        const certs = state.certifications || [];
+        container.innerHTML = `
+          <div class="bg-slate-900/60 p-5 rounded-2xl border border-slate-800 space-y-3">
+            <h4 class="font-bold text-white text-sm">Add Certification, Badge, or Achievement</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="min-w-0">
+                <label class="block text-[10px] text-slate-400 mb-1">Title</label>
+                <input id="new-cert-title" placeholder="e.g. Introduction to SQL" class="w-full min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-[10px] text-slate-400 mb-1">Issuer / Organization</label>
+                <input id="new-cert-issuer" placeholder="e.g. DataCamp / Coursera / Cisco" class="w-full min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-[10px] text-slate-400 mb-1">Type</label>
+                <select id="new-cert-type" class="w-full min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400">
+                  <option value="Certification">Certification</option>
+                  <option value="Badge">Badge</option>
+                  <option value="Achievement">Achievement</option>
+                </select>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-[10px] text-slate-400 mb-1">Category / Topic</label>
+                <input id="new-cert-cat" placeholder="e.g. AI / Automation, Database, Cloud" class="w-full min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-[10px] text-slate-400 mb-1">Issue Date</label>
+                <input id="new-cert-date" placeholder="e.g. Nov 12, 2026" class="w-full min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-[10px] text-slate-400 mb-1">Certificate / Credential ID</label>
+                <input id="new-cert-id" placeholder="e.g. C48134" class="w-full min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-[10px] text-slate-400 mb-1">View Credential URL (LinkedIn / Verify Link)</label>
+                <input id="new-cert-cred-url" placeholder="https://coursera.org/verify/..." class="w-full min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-[10px] text-slate-400 mb-1">Upload Certificate Image or PDF (max ~3MB)</label>
+                <div class="flex gap-2">
+                  <input id="new-cert-file-url" placeholder="Or paste image/PDF URL..." class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+                  <label class="px-3 py-2 rounded-lg bg-slate-800 text-xs text-sky-300 cursor-pointer hover:bg-slate-700 shrink-0">Upload<input type="file" accept="image/*,application/pdf" class="hidden" onchange="handleCertFileUpload(event, null)"/></label>
+                </div>
+                <p id="new-cert-file-status" class="text-[10px] text-emerald-400 mt-1 hidden"></p>
+              </div>
+            </div>
+            <button onclick="addCertification()" class="px-5 py-2 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs hover:bg-sky-300 transition">Add Certification</button>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <p class="text-xs font-semibold text-sky-400">Manage Certifications & Badges (${certs.length})</p>
+            </div>
+            ${certs.map((c, idx) => `
+              <div class="p-4 rounded-2xl bg-[#04091a]/85 border border-slate-800 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <button type="button" onclick="moveCertRank(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-1 rounded-md bg-slate-800 text-slate-300 hover:text-sky-300 disabled:opacity-30 disabled:pointer-events-none"><i data-lucide="arrow-up" class="w-3.5 h-3.5"></i></button>
+                    <button type="button" onclick="moveCertRank(${idx}, 1)" ${idx === certs.length - 1 ? 'disabled' : ''} class="p-1 rounded-md bg-slate-800 text-slate-300 hover:text-sky-300 disabled:opacity-30 disabled:pointer-events-none"><i data-lucide="arrow-down" class="w-3.5 h-3.5"></i></button>
+                    <h5 class="font-bold text-sky-300 text-sm truncate">#${idx + 1} · ${escapeHtml(c.title)}</h5>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                    <button onclick="toggleCertVisible('${c.id}')" class="px-2.5 py-1 rounded-lg ${c.showCert !== false ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${c.showCert !== false ? 'Visible' : 'Hidden'}</button>
+                    <button onclick="updateCertification('${c.id}')" class="px-3 py-1 rounded-lg bg-sky-400 text-slate-950 font-bold hover:bg-sky-300 transition">Save</button>
+                    <button onclick="deleteCertification('${c.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500 hover:text-white transition">Delete</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="min-w-0">
+                    <label class="block text-[10px] text-slate-400 mb-1">Title</label>
+                    <input id="ct-title-${c.id}" value="${escapeHtml(c.title)}" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                  </div>
+                  <div class="min-w-0">
+                    <label class="block text-[10px] text-slate-400 mb-1">Issuer</label>
+                    <input id="ct-issuer-${c.id}" value="${escapeHtml(c.issuer || '')}" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                  </div>
+                  <div class="min-w-0">
+                    <label class="block text-[10px] text-slate-400 mb-1">Type</label>
+                    <select id="ct-type-${c.id}" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                      <option value="Certification" ${(c.type || 'Certification') === 'Certification' ? 'selected' : ''}>Certification</option>
+                      <option value="Badge" ${c.type === 'Badge' ? 'selected' : ''}>Badge</option>
+                      <option value="Achievement" ${c.type === 'Achievement' ? 'selected' : ''}>Achievement</option>
+                    </select>
+                  </div>
+                  <div class="min-w-0">
+                    <label class="block text-[10px] text-slate-400 mb-1">Category / Topic</label>
+                    <input id="ct-cat-${c.id}" value="${escapeHtml(c.category || '')}" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                  </div>
+                  <div class="min-w-0">
+                    <label class="block text-[10px] text-slate-400 mb-1">Issue Date</label>
+                    <input id="ct-date-${c.id}" value="${escapeHtml(c.issueDate || '')}" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                  </div>
+                  <div class="min-w-0">
+                    <label class="block text-[10px] text-slate-400 mb-1">Certificate ID</label>
+                    <input id="ct-id-${c.id}" value="${escapeHtml(c.certId || '')}" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                  </div>
+                  <div class="min-w-0">
+                    <label class="block text-[10px] text-slate-400 mb-1">View Credential URL</label>
+                    <input id="ct-cred-${c.id}" value="${escapeHtml(c.credentialUrl || '')}" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                  </div>
+                  <div class="min-w-0">
+                    <label class="block text-[10px] text-slate-400 mb-1">Image / PDF</label>
+                    <div class="flex gap-2">
+                      <input id="ct-file-${c.id}" value="${escapeHtml(c.fileUrl && c.fileUrl.startsWith('data:') ? (isPdfMedia(c) ? '[Uploaded PDF]' : '[Uploaded Image]') : (c.fileUrl || ''))}" class="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                      <label class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-xs text-sky-300 cursor-pointer hover:bg-slate-700 shrink-0">Upload<input type="file" accept="image/*,application/pdf" class="hidden" onchange="handleCertFileUpload(event, '${c.id}')"/></label>
+                    </div>
+                  </div>
                 </div>
               </div>
             `).join('')}
@@ -997,6 +1267,106 @@
       saveState(); renderAll(); renderAdminContent(); showToast('Project rank updated!');
     };
 
+    window.handleCertFileUpload = (e, certId) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 3.2 * 1024 * 1024) {
+        showToast('File too large (max ~3MB for database storage).');
+        return;
+      }
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (!certId) {
+          pendingCertFile = { dataUrl: reader.result, mediaType: isPdf ? 'pdf' : 'image' };
+          const st = document.getElementById('new-cert-file-status');
+          if (st) {
+            st.textContent = `Ready: ${file.name} (${isPdf ? 'PDF' : 'Image'})`;
+            st.classList.remove('hidden');
+          }
+          const urlIn = document.getElementById('new-cert-file-url');
+          if (urlIn) urlIn.value = isPdf ? '[Uploaded PDF]' : '[Uploaded Image]';
+        } else {
+          const c = (state.certifications || []).find(x => x.id === certId);
+          if (c) {
+            c.fileUrl = reader.result;
+            c.mediaType = isPdf ? 'pdf' : 'image';
+            saveState(); renderAll(); renderAdminContent();
+            showToast(isPdf ? 'PDF certificate uploaded!' : 'Certificate image uploaded!');
+          }
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.addCertification = () => {
+      const title = document.getElementById('new-cert-title').value.trim();
+      if (!title) { showToast('Please enter a title.'); return; }
+      const issuer = document.getElementById('new-cert-issuer').value.trim();
+      const type = document.getElementById('new-cert-type').value;
+      const category = document.getElementById('new-cert-cat').value.trim() || type;
+      const issueDate = document.getElementById('new-cert-date').value.trim();
+      const certId = document.getElementById('new-cert-id').value.trim();
+      const credentialUrl = document.getElementById('new-cert-cred-url').value.trim();
+      const rawFileUrl = document.getElementById('new-cert-file-url').value.trim();
+
+      let fileUrl = '';
+      let mediaType = 'image';
+      if (pendingCertFile.dataUrl && (rawFileUrl === '[Uploaded PDF]' || rawFileUrl === '[Uploaded Image]' || !rawFileUrl)) {
+        fileUrl = pendingCertFile.dataUrl;
+        mediaType = pendingCertFile.mediaType;
+      } else if (rawFileUrl && rawFileUrl !== '[Uploaded PDF]' && rawFileUrl !== '[Uploaded Image]') {
+        fileUrl = rawFileUrl;
+        mediaType = rawFileUrl.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image';
+      }
+
+      if (!Array.isArray(state.certifications)) state.certifications = [];
+      state.certifications.unshift({
+        id: 'cert_' + Date.now(),
+        title, issuer, type, category, issueDate, certId, credentialUrl, fileUrl, mediaType,
+        showCert: true
+      });
+      pendingCertFile = { dataUrl: '', mediaType: '' };
+      saveState(); renderAll(); renderAdminContent(); showToast('Certification added!');
+    };
+
+    window.updateCertification = (id) => {
+      const c = (state.certifications || []).find(x => x.id === id);
+      if (!c) return;
+      c.title = document.getElementById(`ct-title-${id}`).value.trim() || c.title;
+      c.issuer = document.getElementById(`ct-issuer-${id}`).value.trim();
+      c.type = document.getElementById(`ct-type-${id}`).value;
+      c.category = document.getElementById(`ct-cat-${id}`).value.trim() || c.type;
+      c.issueDate = document.getElementById(`ct-date-${id}`).value.trim();
+      c.certId = document.getElementById(`ct-id-${id}`).value.trim();
+      c.credentialUrl = document.getElementById(`ct-cred-${id}`).value.trim();
+      const fVal = document.getElementById(`ct-file-${id}`).value.trim();
+      if (fVal !== '[Uploaded PDF]' && fVal !== '[Uploaded Image]') {
+        c.fileUrl = fVal;
+        c.mediaType = fVal.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image';
+      }
+      saveState(); renderAll(); renderAdminContent(); showToast('Certification updated!');
+    };
+
+    window.toggleCertVisible = (id) => {
+      const c = (state.certifications || []).find(x => x.id === id);
+      if (c) { c.showCert = c.showCert === false ? true : false; saveState(); renderAll(); renderAdminContent(); }
+    };
+
+    window.deleteCertification = (id) => {
+      state.certifications = (state.certifications || []).filter(c => c.id !== id);
+      saveState(); renderAll(); renderAdminContent(); showToast('Certification deleted!');
+    };
+
+    window.moveCertRank = (idx, dir) => {
+      const certs = state.certifications || [];
+      const target = idx + dir;
+      if (target < 0 || target >= certs.length) return;
+      const [moved] = certs.splice(idx, 1);
+      certs.splice(target, 0, moved);
+      saveState(); renderAll(); renderAdminContent(); showToast('Certification order updated!');
+    };
+
     window.addContact = () => {
       const platform = document.getElementById('new-ct-plat').value.trim();
       const label = document.getElementById('new-ct-lbl').value.trim();
@@ -1143,6 +1513,46 @@
         : (activeProjectIndex - 1 + total) % total;
       updateProjectCoverflow();
     }, { passive: true });
+
+    document.querySelectorAll('.cert-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCertFilter = btn.dataset.certCat;
+        currentCertPage = 0;
+        document.querySelectorAll('.cert-tab').forEach(b => {
+          b.className = b.dataset.certCat === activeCertFilter
+            ? 'cert-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-400 text-slate-950 transition'
+            : 'cert-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#04091a]/85 border border-slate-700/80 text-slate-300 hover:border-sky-400/50 transition';
+        });
+        renderCertifications(true);
+        refreshIcons();
+      });
+    });
+
+    document.getElementById('cert-prev-btn')?.addEventListener('click', () => {
+      if (currentCertPage > 0) {
+        currentCertPage--;
+        renderCertifications(true);
+        refreshIcons();
+      }
+    });
+    document.getElementById('cert-next-btn')?.addEventListener('click', () => {
+      const list = (state.certifications || []).filter(c => c.showCert !== false);
+      const filtered = activeCertFilter === 'All' ? list : list.filter(c => (c.type || 'Certification') === activeCertFilter);
+      const totalPages = Math.max(1, Math.ceil(filtered.length / getCertsPerPage()));
+      if (currentCertPage < totalPages - 1) {
+        currentCertPage++;
+        renderCertifications(true);
+        refreshIcons();
+      }
+    });
+
+    document.getElementById('close-cert-modal-btn')?.addEventListener('click', closeCertLightbox);
+    document.getElementById('cert-lightbox-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'cert-lightbox-modal') closeCertLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeCertLightbox();
+    });
 
     document.querySelectorAll('.skill-tab').forEach(btn => {
       btn.addEventListener('click', () => {

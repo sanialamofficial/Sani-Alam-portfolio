@@ -124,7 +124,8 @@ function buildDefaultState() {
       { id: 'ct3', platform: 'GitHub', label: 'github.com/sanialamofficial', url: 'https://github.com/sanialamofficial', icon: 'github' },
       { id: 'ct4', platform: 'LinkedIn', label: 'linkedin.com/in/sanialamofficial', url: 'https://linkedin.com', icon: 'linkedin' },
       { id: 'ct5', platform: 'Facebook', label: 'facebook.com/sanialamofficial', url: 'https://facebook.com', icon: 'facebook' }
-    ]
+    ],
+    certifications: []
   };
 }
 
@@ -149,9 +150,13 @@ async function getFullState() {
       await pool.query('INSERT INTO portfolio_state (id, data) VALUES (1, $1)', [def]);
       return def;
     }
-    return res.rows[0].data;
+    const data = res.rows[0].data;
+    if (!Array.isArray(data.certifications)) data.certifications = [];
+    return data;
   }
-  return readLocalStore().state;
+  const local = readLocalStore().state;
+  if (!Array.isArray(local.certifications)) local.certifications = [];
+  return local;
 }
 
 async function getPublicState() {

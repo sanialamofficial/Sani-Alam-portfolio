@@ -28,11 +28,13 @@
         <span class="font-display font-bold tracking-tight text-white text-base sm:text-lg" id="nav-brand-name">Sani Alam</span>
       </a>
 
-      <nav id="desktop-nav" class="hidden md:flex items-center gap-10 lg:gap-16 xl:gap-20 text-sm font-medium text-slate-300 md:absolute md:left-1/2 md:-translate-x-1/2 whitespace-nowrap">
+      <nav id="desktop-nav" class="hidden md:flex items-center gap-4 lg:gap-7 xl:gap-9 text-xs lg:text-sm font-medium text-slate-300 md:absolute md:left-1/2 md:-translate-x-1/2 whitespace-nowrap">
         <a href="#home" data-section="home" class="nav-link hover:text-sky-400 transition-colors duration-200">Home</a>
+        <a href="#about" data-section="about" class="nav-link hover:text-sky-400 transition-colors duration-200">About Me</a>
         <a href="#skills" data-section="skills" class="nav-link hover:text-sky-400 transition-colors duration-200">Skills</a>
         <a href="#projects" data-section="projects" class="nav-link hover:text-sky-400 transition-colors duration-200">Projects</a>
-        <a href="#about" data-section="about" class="nav-link hover:text-sky-400 transition-colors duration-200">About Me</a>
+        <a href="#education" data-section="education" class="nav-link hover:text-sky-400 transition-colors duration-200">Education</a>
+        <a href="#certifications" data-section="certifications" class="nav-link hover:text-sky-400 transition-colors duration-200">Certifications</a>
         <a href="#contact" data-section="contact" class="nav-link nav-contact px-4 py-1.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/35 hover:bg-sky-400 hover:text-slate-950 font-semibold transition-all duration-200">Contact Me</a>
       </nav>
 
@@ -43,9 +45,11 @@
 
     <div id="mobile-nav" class="hidden md:hidden border-t border-sky-500/15 bg-black/95 px-4 py-3 space-y-2 text-sm">
       <a href="#home" class="block py-2 text-slate-300 hover:text-sky-400">Home</a>
+      <a href="#about" class="block py-2 text-slate-300 hover:text-sky-400">About Me</a>
       <a href="#skills" class="block py-2 text-slate-300 hover:text-sky-400">Skills</a>
       <a href="#projects" class="block py-2 text-slate-300 hover:text-sky-400">Projects</a>
-      <a href="#about" class="block py-2 text-slate-300 hover:text-sky-400">About Me</a>
+      <a href="#education" class="block py-2 text-slate-300 hover:text-sky-400">Education</a>
+      <a href="#certifications" class="block py-2 text-slate-300 hover:text-sky-400">Certifications</a>
       <a href="#contact" class="block py-2 text-sky-400 font-semibold">Contact Me</a>
     </div>
   </header>
@@ -97,11 +101,63 @@
       </div>
     </section>
 
-    <!-- SECTION 2: SKILLS -->
-    <section id="skills" class="min-h-screen lg:h-screen lg:max-h-screen lg:overflow-hidden flex flex-col pt-[72px] pb-6 px-4 sm:px-8 lg:px-12 w-full">
+    <!-- SECTION 2: ABOUT ME -->
+    <section id="about" class="min-h-screen lg:h-screen lg:max-h-screen lg:overflow-hidden flex flex-col pt-[76px] pb-6 px-4 sm:px-8 lg:px-12 w-full overflow-x-clip">
+      <div class="reveal shrink-0 mb-3">
+        <p class="text-[11px] font-mono-code uppercase tracking-widest text-sky-400 mb-0.5">02 // Profile Summary</p>
+        <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white">About Me</h2>
+      </div>
+
+      <div class="min-h-0 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div id="about-img-col" class="lg:col-span-4 reveal reveal-left flex min-h-0">
+          <div class="glass-card rounded-2xl p-2 w-full h-full flex flex-col min-h-0">
+            <div class="relative rounded-xl overflow-hidden w-full h-[260px] sm:h-[320px] lg:h-full lg:flex-1 min-h-0 bg-black flex items-center justify-center">
+              <img id="about-hero-img" src="/images/about-hero.jpg" alt="About Sani Alam" class="absolute inset-0 w-full h-full object-cover object-center hover:scale-105 transition duration-500" />
+              <div id="about-img-empty" class="hidden flex-col items-center justify-center text-center p-6 gap-2 text-slate-500">
+                <span class="w-16 h-16 rounded-2xl bg-sky-500/10 border border-sky-400/25 text-sky-400 flex items-center justify-center font-display font-bold text-2xl">SA</span>
+                <p class="text-xs">No image set. Upload one in Owner Panel.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 reveal reveal-right min-w-0 min-h-0 lg:overflow-hidden flex items-center">
+          <div class="w-full space-y-4">
+            <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-2">
+              <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="user-check" class="w-4 h-4 text-sky-400"></i>
+                <span>Who I Am & What I Do</span>
+              </h3>
+              <p id="about-bio" class="whitespace-pre-line text-slate-300 text-xs sm:text-sm leading-relaxed max-h-48 overflow-y-auto"></p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-2.5">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-sky-400"></i>
+                  <span>Interests</span>
+                </h3>
+                <div id="about-interests-list" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-2.5">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                  <i data-lucide="heart" class="w-4 h-4 text-blue-400"></i>
+                  <span>Hobbies</span>
+                </h3>
+                <div id="about-hobbies-list" class="flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SKILLS -->
+    <section id="skills" class="min-h-screen lg:h-screen lg:max-h-screen lg:overflow-hidden flex flex-col pt-[76px] pb-6 px-4 sm:px-8 lg:px-12 w-full">
       <div class="reveal shrink-0 mb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <p class="text-[11px] font-mono-code uppercase tracking-widest text-sky-400 mb-0.5">02 // Technical Stack</p>
+          <p class="text-[11px] font-mono-code uppercase tracking-widest text-sky-400 mb-0.5">03 // Technical Stack</p>
           <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white">Skills & Tools</h2>
           <p class="text-slate-400 mt-1 text-xs sm:text-sm">Languages, frameworks, databases, and developer tools I engineer with.</p>
         </div>
@@ -119,18 +175,18 @@
       </div>
     </section>
 
-    <!-- SECTION 3: PROJECTS -->
+    <!-- SECTION 4: PROJECTS -->
     <section id="projects" class="min-h-screen lg:h-screen lg:max-h-screen lg:overflow-hidden flex flex-col pt-[76px] pb-5 px-4 sm:px-8 lg:px-12 w-full overflow-x-clip">
       <div class="reveal shrink-0 mb-2 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <p class="text-[11px] font-mono-code uppercase tracking-widest text-sky-400 mb-0.5">03 // Featured Work</p>
+          <p class="text-[11px] font-mono-code uppercase tracking-widest text-sky-400 mb-0.5">04 // Featured Work</p>
           <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white">Projects</h2>
           <p class="text-slate-400 mt-0.5 text-xs sm:text-sm">Production full-stack platforms, AI/ML pipelines, and graphics simulations.</p>
         </div>
         <span id="proj-range-label" class="text-xs font-mono-code text-sky-400/90 shrink-0"></span>
       </div>
 
-      <!-- Single-Row Horizontal Scrollable Pill Selector (scales to any number of projects) -->
+      <!-- Single-Row Horizontal Scrollable Pill Selector -->
       <div id="proj-pill-tabs" class="reveal shrink-0 flex items-center gap-2 overflow-x-auto flex-nowrap w-full max-w-4xl mx-auto py-1 px-1 mb-2"></div>
 
       <!-- 3D Overlapping Coverflow Stage -->
@@ -149,79 +205,55 @@
       </div>
     </section>
 
-    <!-- SECTION 4: ABOUT ME -->
-    <section id="about" class="min-h-screen lg:h-screen lg:max-h-screen lg:overflow-hidden flex flex-col pt-[72px] pb-6 px-4 sm:px-8 lg:px-12 w-full overflow-x-clip">
-      <div class="reveal shrink-0 mb-2.5">
-        <p class="text-[11px] font-mono-code uppercase tracking-widest text-sky-400 mb-0.5">04 // Background</p>
-        <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white">About Me</h2>
+    <!-- SECTION 5: EDUCATION -->
+    <section id="education" class="min-h-screen lg:h-screen lg:max-h-screen lg:overflow-hidden flex flex-col pt-[76px] pb-6 px-4 sm:px-8 lg:px-12 w-full overflow-x-clip">
+      <div class="reveal shrink-0 mb-4">
+        <p class="text-[11px] font-mono-code uppercase tracking-widest text-sky-400 mb-0.5">05 // Academic Background</p>
+        <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white">Education</h2>
+        <p class="text-slate-400 mt-1 text-xs sm:text-sm">Academic qualifications, specializations, and coursework foundation.</p>
       </div>
 
-      <div class="min-h-0 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
-        <div id="about-img-col" class="lg:col-span-4 reveal reveal-left flex min-h-0">
-          <div class="glass-card rounded-2xl p-2 w-full h-full flex flex-col min-h-0">
-            <div class="relative rounded-xl overflow-hidden w-full h-[260px] sm:h-[320px] lg:h-full lg:flex-1 min-h-0 bg-black flex items-center justify-center">
-              <img id="about-hero-img" src="/images/about-hero.jpg" alt="About Sani Alam" class="absolute inset-0 w-full h-full object-cover object-center hover:scale-105 transition duration-500" />
-              <div id="about-img-empty" class="hidden flex-col items-center justify-center text-center p-6 gap-2 text-slate-500">
-                <span class="w-16 h-16 rounded-2xl bg-sky-500/10 border border-sky-400/25 text-sky-400 flex items-center justify-center font-display font-bold text-2xl">SA</span>
-                <p class="text-xs">No image set. Upload one in Owner Panel.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="lg:col-span-8 reveal reveal-right min-w-0 min-h-0 lg:overflow-hidden flex items-center"><div class="w-full space-y-1.5">
-          <div class="glass-card rounded-xl p-2 sm:p-2.5 space-y-0.5">
-            <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
-              <i data-lucide="user-check" class="w-3.5 h-3.5 text-sky-400"></i>
-              <span>Who I Am & What I Do</span>
-            </h3>
-            <p id="about-bio" class="whitespace-pre-line text-slate-300 text-[11px] leading-snug max-h-[76px] overflow-y-auto"></p>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5">
-            <div class="glass-card rounded-xl p-2 sm:p-2.5 space-y-1">
-              <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
-                <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-blue-400"></i>
-                <span>Education</span>
-              </h3>
-              <div id="about-education-list" class="space-y-1"></div>
-            </div>
-
-            <div class="glass-card rounded-xl p-2 sm:p-2.5 space-y-1">
-              <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
-                <i data-lucide="award" class="w-3.5 h-3.5 text-sky-400"></i>
-                <span>Extra Achievements</span>
-              </h3>
-              <ul id="about-achievements-list" class="space-y-1 text-[11px] leading-snug text-slate-300"></ul>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-            <div class="glass-card rounded-xl p-2 sm:p-2.5 space-y-1">
-              <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-400"></i>
-                <span>Interests</span>
-              </h3>
-              <div id="about-interests-list" class="flex flex-wrap gap-1"></div>
-            </div>
-
-            <div class="glass-card rounded-xl p-2 sm:p-2.5 space-y-1">
-              <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
-                <i data-lucide="heart" class="w-3.5 h-3.5 text-blue-400"></i>
-                <span>Hobbies</span>
-              </h3>
-              <div id="about-hobbies-list" class="flex flex-wrap gap-1"></div>
-            </div>
-          </div>
-          </div>
-        </div>
+      <div class="min-h-0 flex-1 overflow-y-auto overflow-x-hidden flex items-center">
+        <div id="education-grid" class="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 my-auto py-1"></div>
       </div>
     </section>
 
-    <!-- SECTION 5: CONTACT ME -->
+    <!-- SECTION 6: ACHIEVEMENTS & CERTIFICATIONS -->
+    <section id="certifications" class="min-h-screen lg:h-screen lg:max-h-screen lg:overflow-hidden flex flex-col pt-[76px] pb-5 px-4 sm:px-8 lg:px-12 w-full overflow-x-clip">
+      <div class="reveal shrink-0 mb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-mono-code uppercase tracking-widest text-sky-400 mb-0.5">06 // Verified Credentials</p>
+          <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white">Achievements & Certifications</h2>
+          <p class="text-slate-400 mt-0.5 text-xs sm:text-sm">Industry certifications, verified badges, and credentials — click any card to enlarge.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="cert-filter-tabs" class="flex flex-wrap gap-1.5">
+            <button data-cert-cat="All" class="cert-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-400 text-slate-950 transition">All</button>
+            <button data-cert-cat="Certification" class="cert-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#04091a]/85 border border-slate-700/80 text-slate-300 hover:border-sky-400/50 transition">Certifications</button>
+            <button data-cert-cat="Badge" class="cert-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#04091a]/85 border border-slate-700/80 text-slate-300 hover:border-sky-400/50 transition">Badges</button>
+            <button data-cert-cat="Achievement" class="cert-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#04091a]/85 border border-slate-700/80 text-slate-300 hover:border-sky-400/50 transition">Achievements</button>
+          </div>
+          <div id="cert-page-controls" class="hidden items-center gap-1.5 ml-1">
+            <button id="cert-prev-btn" type="button" aria-label="Previous certifications" class="p-1.5 rounded-lg bg-[#04091a]/90 border border-sky-400/40 text-sky-300 hover:bg-sky-400 hover:text-slate-950 disabled:opacity-35 disabled:pointer-events-none transition">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <span id="cert-page-label" class="text-[11px] font-mono-code text-slate-300 px-1"></span>
+            <button id="cert-next-btn" type="button" aria-label="Next certifications" class="p-1.5 rounded-lg bg-[#04091a]/90 border border-sky-400/40 text-sky-300 hover:bg-sky-400 hover:text-slate-950 disabled:opacity-35 disabled:pointer-events-none transition">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="min-h-0 flex-1 overflow-hidden flex items-center">
+        <div id="certifications-grid" class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-stretch"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: CONTACT ME -->
     <section id="contact" class="min-h-screen lg:h-screen lg:max-h-screen lg:overflow-hidden flex flex-col pt-[72px] pb-5 px-4 sm:px-8 lg:px-12 w-full overflow-x-clip">
       <div class="reveal shrink-0 mb-3">
-        <p class="text-[11px] font-mono-code uppercase tracking-widest text-sky-400 mb-0.5">05 // Get In Touch</p>
+        <p class="text-[11px] font-mono-code uppercase tracking-widest text-sky-400 mb-0.5">07 // Get In Touch</p>
         <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white">Contact Me</h2>
         <p class="text-slate-400 mt-0.5 text-xs sm:text-sm">Reach out directly or send a project quote — delivered straight to my email.</p>
       </div>
@@ -310,6 +342,7 @@
         <button data-admin-tab="profile" class="admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-400 text-slate-950">Home & About Me</button>
         <button data-admin-tab="skills" class="admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Skills & Icons</button>
         <button data-admin-tab="projects" class="admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Projects</button>
+        <button data-admin-tab="certifications" class="admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Certifications</button>
         <button data-admin-tab="contacts" class="admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Contact & Quotes</button>
         <button data-admin-tab="security" class="admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Security & Password</button>
       </div>
@@ -318,7 +351,39 @@
     </div>
   </div>
 
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-[60] px-4 py-2.5 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs shadow-xl"></div>
+    <!-- CERTIFICATION ENLARGE LIGHTBOX MODAL -->
+  <div id="cert-lightbox-modal" class="hidden fixed inset-0 z-50 bg-[#020612]/92 flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-[#070b18] border border-sky-500/35 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-900/75">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="cert-modal-id-badge" class="hidden px-2.5 py-0.5 rounded-md bg-sky-500/15 border border-sky-400/35 text-[11px] font-mono-code text-sky-300 shrink-0"></span>
+          <h3 id="cert-modal-title" class="text-sm sm:text-base font-bold text-white truncate"></h3>
+        </div>
+        <button id="close-cert-modal-btn" type="button" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-rose-500 hover:text-white transition shrink-0" aria-label="Close modal">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="cert-modal-body" class="flex-1 min-h-0 overflow-auto p-3 sm:p-4 flex items-center justify-center bg-[#030712]"></div>
+      <div class="px-4 py-3 border-t border-slate-800 bg-slate-900/60 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs text-slate-300">
+          <span id="cert-modal-issuer" class="font-semibold text-white"></span>
+          <span id="cert-modal-date" class="text-slate-400 ml-2 font-mono-code text-[11px]"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="cert-modal-pdf-dl" href="#" download class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800 border border-slate-600 text-xs font-semibold text-slate-200 hover:border-sky-400 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Open / Download PDF</span>
+          </a>
+          <a id="cert-modal-cred-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-sky-400 to-blue-600 text-slate-950 font-bold text-xs hover:opacity-95 transition">
+            <span>View Credential</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<div id="toast" class="hidden fixed bottom-5 right-5 z-[60] px-4 py-2.5 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs shadow-xl"></div>
 
   <script>
     window.__INITIAL_STATE__ = <%- JSON.stringify(initialState).replace(/</g, '\\u003c') %>;

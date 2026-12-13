@@ -74,6 +74,7 @@ exports.saveState = async (req, res) => {
       skills: Array.isArray(incoming.skills) ? incoming.skills : current.skills,
       projects: Array.isArray(incoming.projects) ? incoming.projects : current.projects,
       contacts: Array.isArray(incoming.contacts) ? incoming.contacts : current.contacts,
+      certifications: Array.isArray(incoming.certifications) ? incoming.certifications : (current.certifications || []),
     };
     await PortfolioModel.saveFullState(nextState);
     res.json({ ok: true });
