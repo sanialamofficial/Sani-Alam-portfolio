@@ -190,12 +190,14 @@
         if (state.home.cvUrl) {
           cvBtn.href = state.home.cvUrl;
           cvBtn.setAttribute('download', state.home.cvFileName || 'Sani_Alam_CV.pdf');
-          cvBtn.classList.remove('hidden');
-          cvBtn.classList.add('inline-flex');
+          cvBtn.onclick = null;
         } else {
-          cvBtn.removeAttribute('href');
-          cvBtn.classList.add('hidden');
-          cvBtn.classList.remove('inline-flex');
+          cvBtn.href = '#home';
+          cvBtn.removeAttribute('download');
+          cvBtn.onclick = (e) => {
+            e.preventDefault();
+            showToast('CV is not uploaded yet.');
+          };
         }
       }
       const sumLines = String(state.home.summary || '').split('\n').filter(Boolean);
