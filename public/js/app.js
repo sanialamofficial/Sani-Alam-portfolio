@@ -445,6 +445,36 @@
       return c.mediaType === 'pdf' || u.startsWith('data:application/pdf') || u.toLowerCase().endsWith('.pdf');
     }
 
+    async function renderPdfPagesToContainer(fileUrl, container, maxWidth = 760, singlePage = false) {
+      if (!window.pdfjsLib || !fileUrl) return;
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      try {
+        const loadingTask = window.pdfjsLib.getDocument(fileUrl);
+        const pdf = await loadingTask.promise;
+        const pageCount = singlePage ? 1 : pdf.numPages;
+        container.innerHTML = '';
+        for (let pNum = 1; pNum <= pageCount; pNum++) {
+          const page = await pdf.getPage(pNum);
+          const unscaled = page.getViewport({ scale: 1 });
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const scale = (maxWidth / unscaled.width) * dpr;
+          const viewport = page.getViewport({ scale });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(viewport.width);
+          canvas.height = Math.round(viewport.height);
+          canvas.className = singlePage
+            ? 'w-full h-full object-contain bg-white rounded-lg select-none pointer-events-none'
+            : 'max-w-full max-h-[68vh] w-auto h-auto rounded-lg bg-white shadow-xl select-none';
+          canvas.setAttribute('oncontextmenu', 'return false');
+          const ctx = canvas.getContext('2d');
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          container.appendChild(canvas);
+        }
+      } catch (err) {
+        container.innerHTML = '<p class="text-xs text-slate-400 py-6">Could not render certificate preview.</p>';
+      }
+    }
+
     function renderCertifications(forceVisible = false) {
       const list = (state.certifications || []).filter(c => c.showCert !== false);
       const filtered = activeCertFilter === 'All'
@@ -470,14 +500,13 @@
           const metaParts = [c.issueDate, c.certId ? `ID: ${c.certId}` : ''].filter(Boolean).join(' · ');
           return `
             <article style="transition-delay: ${(idx % 4) * 45}ms" class="reveal ${forceVisible ? 'visible ' : ''}${idx % 2 === 0 ? 'reveal-left' : 'reveal-right'} glass-card rounded-xl p-2.5 flex flex-col justify-between gap-2">
-              <div onclick="openCertLightbox('${escapeHtml(c.id)}')" class="relative h-24 rounded-lg overflow-hidden bg-[#060f24] border border-sky-500/20 flex items-center justify-center cursor-pointer group">
-                ${pdf ? `
-                  <div class="flex flex-col items-center justify-center gap-1 text-sky-300">
-                    <i data-lucide="file-text" class="w-7 h-7"></i>
-                    <span class="text-[10px] font-mono-code uppercase tracking-wider">PDF Certificate</span>
+              <div onclick="openCertLightbox('${escapeHtml(c.id)}')" class="relative h-24 rounded-lg overflow-hidden bg-[#060f24] border border-sky-500/20 flex items-center justify-center cursor-pointer group select-none" oncontextmenu="return false">
+                ${pdf && hasFile ? `
+                  <div id="cert-thumb-pdf-${escapeHtml(c.id)}" class="w-full h-full flex items-center justify-center bg-white/95 p-1">
+                    <span class="text-[10px] font-mono-code text-slate-600">Loading preview...</span>
                   </div>
                 ` : hasFile ? `
-                  <img src="${escapeHtml(c.fileUrl)}" alt="${escapeHtml(c.title)}" class="w-full h-full object-contain bg-white/95 p-1 group-hover:scale-105 transition duration-300" />
+                  <img src="${escapeHtml(c.fileUrl)}" alt="${escapeHtml(c.title)}" draggable="false" oncontextmenu="return false" class="w-full h-full object-contain bg-white/95 p-1 group-hover:scale-105 transition duration-300 select-none" />
                 ` : `
                   <div class="flex flex-col items-center justify-center gap-1 text-sky-400/70">
                     <i data-lucide="award" class="w-7 h-7"></i>
@@ -507,6 +536,13 @@
             </article>
           `;
         }).join('');
+
+        pageItems.forEach(c => {
+          if (isPdfMedia(c) && c.fileUrl) {
+            const thumbBox = document.getElementById(`cert-thumb-pdf-${c.id}`);
+            if (thumbBox) renderPdfPagesToContainer(c.fileUrl, thumbBox, 320, true);
+          }
+        });
       }
 
       const controls = document.getElementById('cert-page-controls');
@@ -537,7 +573,6 @@
       const issuerEl = document.getElementById('cert-modal-issuer');
       const dateEl = document.getElementById('cert-modal-date');
       const credLink = document.getElementById('cert-modal-cred-link');
-      const pdfDl = document.getElementById('cert-modal-pdf-dl');
 
       titleEl.textContent = c.title || 'Certification';
       issuerEl.textContent = c.issuer || c.type || '';
@@ -558,16 +593,13 @@
 
       const pdf = isPdfMedia(c);
       if (pdf && c.fileUrl) {
-        body.innerHTML = `<iframe src="${escapeHtml(c.fileUrl)}" class="w-full h-[65vh] rounded-lg bg-white" title="${escapeHtml(c.title)}"></iframe>`;
-        pdfDl.href = c.fileUrl;
-        pdfDl.setAttribute('download', `${(c.title || 'certificate').replace(/[^a-z0-9_-]+/gi, '_')}.pdf`);
-        pdfDl.classList.remove('hidden');
+        body.innerHTML = `<div id="cert-pdf-viewer" class="flex flex-col items-center gap-3 w-full" oncontextmenu="return false"><p class="text-xs text-slate-400 py-12">Rendering certificate...</p></div>`;
+        const viewer = document.getElementById('cert-pdf-viewer');
+        renderPdfPagesToContainer(c.fileUrl, viewer, 780, false);
       } else if (c.fileUrl) {
-        body.innerHTML = `<img src="${escapeHtml(c.fileUrl)}" alt="${escapeHtml(c.title)}" class="max-w-full max-h-[68vh] object-contain rounded-lg bg-white p-1 shadow-xl" />`;
-        pdfDl.classList.add('hidden');
+        body.innerHTML = `<img src="${escapeHtml(c.fileUrl)}" alt="${escapeHtml(c.title)}" draggable="false" oncontextmenu="return false" class="max-w-full max-h-[68vh] object-contain rounded-lg bg-white p-1 shadow-xl select-none" />`;
       } else {
         body.innerHTML = `<div class="py-16 text-center text-slate-400 text-sm">No certificate image or PDF uploaded for this credential yet.</div>`;
-        pdfDl.classList.add('hidden');
       }
 
       modal.classList.remove('hidden');
