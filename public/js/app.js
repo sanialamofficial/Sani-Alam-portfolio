@@ -185,6 +185,19 @@
       document.getElementById('footer-name').textContent = state.home.name;
       document.getElementById('home-name').textContent = state.home.name;
       document.getElementById('home-badge').textContent = state.home.badge;
+      const cvBtn = document.getElementById('home-download-cv-btn');
+      if (cvBtn) {
+        if (state.home.cvUrl) {
+          cvBtn.href = state.home.cvUrl;
+          cvBtn.setAttribute('download', state.home.cvFileName || 'Sani_Alam_CV.pdf');
+          cvBtn.classList.remove('hidden');
+          cvBtn.classList.add('inline-flex');
+        } else {
+          cvBtn.removeAttribute('href');
+          cvBtn.classList.add('hidden');
+          cvBtn.classList.remove('inline-flex');
+        }
+      }
       const sumLines = String(state.home.summary || '').split('\n').filter(Boolean);
       document.getElementById('home-summary').innerHTML = sumLines.map((line, idx) =>
         idx === 0
@@ -646,9 +659,22 @@
               <div>
                 <label class="text-xs text-slate-400">About Me Hero Image (Upload, URL, or Delete)</label>
                 <div class="flex gap-2 mt-1">
-                  <input id="adm-about-url" value="${escapeHtml(state.about.heroImage ? (state.about.heroImage.startsWith('data:') ? '[Uploaded Image]' : state.about.heroImage) : '')}" placeholder="Image URL or upload..." class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
-                  <label class="px-3 py-2 rounded-lg bg-slate-800 text-xs text-sky-300 cursor-pointer hover:bg-slate-700">Upload<input type="file" accept="image/*" class="hidden" onchange="handleImgUpload(event, 'aboutHero')"/></label>
-                  <button type="button" onclick="deleteAboutImage()" class="px-3 py-2 rounded-lg bg-rose-500/20 text-rose-300 text-xs hover:bg-rose-500 hover:text-white transition">Delete</button>
+                  <input id="adm-about-url" value="${escapeHtml(state.about.heroImage ? (state.about.heroImage.startsWith('data:') ? '[Uploaded Image]' : state.about.heroImage) : '')}" placeholder="Image URL or upload..." class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
+                  <label class="px-3 py-2 rounded-lg bg-slate-800 text-xs text-sky-300 cursor-pointer hover:bg-slate-700 shrink-0">Upload<input type="file" accept="image/*" class="hidden" onchange="handleImgUpload(event, 'aboutHero')"/></label>
+                  <button type="button" onclick="deleteAboutImage()" class="px-3 py-2 rounded-lg bg-rose-500/20 text-rose-300 text-xs hover:bg-rose-500 hover:text-white transition shrink-0">Delete</button>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-xs font-semibold text-sky-400">CV / Resume PDF (Home Download Button)</label>
+                  <span class="text-[10px] font-mono-code ${state.home.cvUrl ? 'text-emerald-400' : 'text-slate-500'}">${state.home.cvUrl ? escapeHtml(state.home.cvFileName || 'CV.pdf') : 'No CV uploaded'}</span>
+                </div>
+                <div class="flex gap-2">
+                  <label class="flex-1 text-center px-3 py-2 rounded-lg bg-sky-500/15 border border-sky-400/35 text-xs font-semibold text-sky-300 cursor-pointer hover:bg-sky-400 hover:text-slate-950 transition">
+                    ${state.home.cvUrl ? 'Replace CV (PDF)' : 'Upload CV (PDF)'}
+                    <input type="file" accept="application/pdf,.pdf" class="hidden" onchange="handleCvUpload(event)"/>
+                  </label>
+                  ${state.home.cvUrl ? `<button type="button" onclick="deleteCv()" class="px-3 py-2 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-semibold hover:bg-rose-500 hover:text-white transition shrink-0">Delete CV</button>` : ''}
                 </div>
               </div>
               <button onclick="saveProfileBasic()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs hover:bg-sky-300">Save Home & Bio</button>
@@ -1119,6 +1145,32 @@
     window.deleteAboutImage = () => {
       state.about.heroImage = '';
       saveState(); renderAll(); renderAdminContent(); showToast('About Me image deleted!');
+    };
+
+    window.handleCvUpload = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+        showToast('Please select a PDF file for your CV.');
+        return;
+      }
+      if (file.size > 3.2 * 1024 * 1024) {
+        showToast('CV PDF too large (max ~3MB).');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.home.cvUrl = reader.result;
+        state.home.cvFileName = file.name || 'Sani_Alam_CV.pdf';
+        saveState(); renderAll(); renderAdminContent(); showToast('CV uploaded & published!');
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.deleteCv = () => {
+      state.home.cvUrl = '';
+      state.home.cvFileName = '';
+      saveState(); renderAll(); renderAdminContent(); showToast('CV deleted!');
     };
 
     window.handleImgUpload = (e, target) => {

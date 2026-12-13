@@ -10,7 +10,9 @@ function buildDefaultState() {
       name: 'Sani Alam',
       badge: 'Open for Full-Stack developer & AI/ML positions',
       summary: 'Final-year Computer Science & Engineering student at AIUB\nBuilding scalable full-stack web applications (PHP/Laravel, MERN, PostgreSQL) and explainable AI/ML systems.',
-      bgImage: '/images/home-bg.jpg'
+      bgImage: '/images/home-bg.jpg',
+      cvUrl: '',
+      cvFileName: 'Sani_Alam_CV.pdf'
     },
     about: {
       heroImage: '/images/about-hero.jpg',
