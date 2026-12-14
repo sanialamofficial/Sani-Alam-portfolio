@@ -184,10 +184,15 @@
         if (!res.ok) {
           const data = await res.json().catch(() => ({}));
           if (res.status === 401) showToast('Session expired — please unlock Owner Panel again.');
-          else if (data.error) showToast(data.error);
+          else if (res.status === 413) showToast('Save failed: total upload size exceeds 4.5MB Vercel limit. Use smaller PDFs/images.');
+          else showToast(data.error || `Save failed (${res.status}) — changes not persisted.`);
+          return false;
         }
+        return true;
       } catch (e) {
         console.error('Save error:', e);
+        showToast('Network error saving changes.');
+        return false;
       }
     }
 
@@ -1386,36 +1391,86 @@
       saveState(); renderAll(); renderAdminContent(); showToast('Project rank updated!');
     };
 
-    window.handleCertFileUpload = (e, certId) => {
+    async function compressCertFileToImage(file) {
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      if (isPdf && window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const pdf = await window.pdfjsLib.getDocument(dataUrl).promise;
+        const page = await pdf.getPage(1);
+        const unscaled = page.getViewport({ scale: 1 });
+        const scale = Math.min(2.2, 1280 / unscaled.width);
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(viewport.width);
+        canvas.height = Math.round(viewport.height);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        return { dataUrl: canvas.toDataURL('image/jpeg', 0.86), mediaType: 'image' };
+      }
+
+      if (!isPdf) {
+        const img = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = reject;
+          im.src = dataUrl;
+        });
+        const maxDim = 1280;
+        const ratio = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * ratio);
+        canvas.height = Math.round(img.height * ratio);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        return { dataUrl: canvas.toDataURL('image/jpeg', 0.86), mediaType: 'image' };
+      }
+
+      return { dataUrl, mediaType: 'pdf' };
+    }
+
+    window.handleCertFileUpload = async (e, certId) => {
       const file = e.target.files[0];
       if (!file) return;
-      if (file.size > 3.2 * 1024 * 1024) {
-        showToast('File too large (max ~3MB for database storage).');
+      if (file.size > 10 * 1024 * 1024) {
+        showToast('File too large (max 10MB).');
         return;
       }
-      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-      const reader = new FileReader();
-      reader.onload = () => {
+      try {
+        showToast('Optimizing certificate...');
+        const result = await compressCertFileToImage(file);
         if (!certId) {
-          pendingCertFile = { dataUrl: reader.result, mediaType: isPdf ? 'pdf' : 'image' };
+          pendingCertFile = result;
           const st = document.getElementById('new-cert-file-status');
           if (st) {
-            st.textContent = `Ready: ${file.name} (${isPdf ? 'PDF' : 'Image'})`;
+            st.textContent = `Ready: ${file.name} (optimized)`;
             st.classList.remove('hidden');
           }
           const urlIn = document.getElementById('new-cert-file-url');
-          if (urlIn) urlIn.value = isPdf ? '[Uploaded PDF]' : '[Uploaded Image]';
+          if (urlIn) urlIn.value = '[Uploaded Image]';
+          showToast('Certificate ready — click Add Certification.');
         } else {
           const c = (state.certifications || []).find(x => x.id === certId);
           if (c) {
-            c.fileUrl = reader.result;
-            c.mediaType = isPdf ? 'pdf' : 'image';
-            saveState(); renderAll(); renderAdminContent();
-            showToast(isPdf ? 'PDF certificate uploaded!' : 'Certificate image uploaded!');
+            c.fileUrl = result.dataUrl;
+            c.mediaType = result.mediaType;
+            const ok = await saveState();
+            renderAll(); renderAdminContent();
+            if (ok) showToast('Certificate updated & saved!');
           }
         }
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        console.error(err);
+        showToast('Could not process certificate file.');
+      }
     };
 
     window.addCertification = () => {
