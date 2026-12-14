@@ -108,29 +108,50 @@
     // 2. BUILT-IN TECHNOLOGY & INTEREST ICON REGISTRY
     // =========================================================
     const TECH_ICON_MAP = {
-      'php': { label: 'PHP', color: '#8993be', svg: '<text x="12" y="16" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor">PHP</text>' },
-      'laravel': { label: 'Laravel', color: '#ff2d20', svg: '<path d="M4 7l5-3 5 3v6l5 3v5l-5 3-5-3v-6l-5-3V7z" stroke="currentColor" stroke-width="1.8" fill="none"/>' },
-      'javascript': { label: 'JavaScript', color: '#f7df1e', svg: '<rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="14" y="17" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor">JS</text>' },
-      'typescript': { label: 'TypeScript', color: '#3178c6', svg: '<rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="13" y="17" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor">TS</text>' },
-      'react': { label: 'React', color: '#61dafb', svg: '<circle cx="12" cy="12" r="2.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9" ry="3.8" stroke="currentColor" stroke-width="1.5" fill="none"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)" stroke="currentColor" stroke-width="1.5" fill="none"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)" stroke="currentColor" stroke-width="1.5" fill="none"/>' },
-      'nodejs': { label: 'Node.js', color: '#68a063', svg: '<polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="12" y="15" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor">JS</text>' },
-      'express': { label: 'Express.js', color: '#e2e8f0', svg: '<path d="M4 16L10 8M4 8l6 8M13 12h7M16.5 8.5L20 12l-3.5 3.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>' },
-      'mongodb': { label: 'MongoDB', color: '#47a248', svg: '<path d="M12 3c3.5 4.2 5 7.8 5 11.2 0 3-2.1 5.3-5 6.8-2.9-1.5-5-3.8-5-6.8C7 10.8 8.5 7.2 12 3z" stroke="currentColor" stroke-width="1.8" fill="none"/><line x1="12" y1="10" x2="12" y2="21" stroke="currentColor" stroke-width="1.5"/>' },
-      'postgresql': { label: 'PostgreSQL', color: '#336791', svg: '<ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" stroke="currentColor" stroke-width="1.5" fill="none"/>' },
-      'mysql': { label: 'MySQL', color: '#00758f', svg: '<ellipse cx="12" cy="7" rx="7" ry="3" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M5 7v10c0 1.7 3.1 3 7 3s7-1.3 7-3V7" stroke="currentColor" stroke-width="1.8" fill="none"/>' },
-      'sqlite': { label: 'SQLite', color: '#38bdf8', svg: '<rect x="5" y="4" width="14" height="16" rx="2" stroke="currentColor" stroke-width="1.8" fill="none"/><line x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="13" x2="16" y2="13" stroke="currentColor" stroke-width="1.6"/>' },
-      'python': { label: 'Python', color: '#3776ab', svg: '<path d="M12 3c-3 0-4 1.5-4 3.5V9h6v1H7c-2 0-4 1.2-4 4s1.5 4 4 4h2v-2.5c0-1.5 1.2-2.5 3-2.5h4c1.5 0 3-1 3-3V6.5C19 4.5 17 3 12 3z" stroke="currentColor" stroke-width="1.6" fill="none"/>' },
-      'pytorch': { label: 'PyTorch', color: '#ee4c2c', svg: '<path d="M15.5 6.5A6.5 6.5 0 1 0 18.5 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="15" cy="5" r="1.5" fill="currentColor"/>' },
-      'r': { label: 'R', color: '#276dc3', svg: '<ellipse cx="12" cy="11" rx="8" ry="5" stroke="currentColor" stroke-width="1.7" fill="none"/><text x="12" y="15" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor">R</text>' },
-      'cpp': { label: 'C++', color: '#00599c', svg: '<polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="currentColor" stroke-width="1.7" fill="none"/><text x="12" y="15" text-anchor="middle" font-size="8" font-weight="800" fill="currentColor">C++</text>' },
-      'opengl': { label: 'OpenGL', color: '#5586a4', svg: '<polygon points="12,3 21,19 3,19" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="12" cy="14" r="2.2" fill="currentColor"/>' },
-      'tailwind': { label: 'Tailwind CSS', color: '#38bdf8', svg: '<path d="M6 10c1.3-2.7 3-4 5.3-4 3.4 0 3.8 2.6 5.5 3 1.1.3 2.1-.1 3.2-1.3-1.3 2.7-3 4-5.3 4-3.4 0-3.8-2.6-5.5-3-1.1-.3-2.1.1-3.2 1.3zM2 16c1.3-2.7 3-4 5.3-4 3.4 0 3.8 2.6 5.5 3 1.1.3 2.1-.1 3.2-1.3-1.3 2.7-3 4-5.3 4-3.4 0-3.8-2.6-5.5-3-1.1-.3-2.1.1-3.2 1.3z" fill="currentColor"/>' },
-      'bootstrap': { label: 'Bootstrap', color: '#7952b3', svg: '<rect x="3" y="4" width="18" height="16" rx="4" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">B</text>' },
-      'git': { label: 'Git', color: '#f05032', svg: '<circle cx="7" cy="6" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="7" cy="18" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="17" cy="12" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M7 8v8M9 7l6 4" stroke="currentColor" stroke-width="1.8"/>' },
-      'docker': { label: 'Docker', color: '#2496ed', svg: '<rect x="3" y="12" width="18" height="6" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><rect x="6" y="8" width="3" height="3" fill="currentColor"/><rect x="10" y="8" width="3" height="3" fill="currentColor"/><rect x="14" y="8" width="3" height="3" fill="currentColor"/>' },
-      'html5': { label: 'HTML5', color: '#e34f26', svg: '<polygon points="4,3 20,3 18.5,18 12,21 5.5,18" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="12" y="14" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor">5</text>' },
-      'css3': { label: 'CSS3', color: '#264de4', svg: '<polygon points="4,3 20,3 18.5,18 12,21 5.5,18" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="12" y="14" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor">CSS</text>' },
-      'custom': { label: 'Code / Custom', color: '#38bdf8', svg: '<polyline points="8 8 3 12 8 16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><polyline points="16 8 21 12 16 16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>' }
+      'php': { label: 'PHP', category: 'Language', anim: 'tilt', color: '#8993be', svg: '<text x="12" y="16" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor">PHP</text>' },
+      'javascript': { label: 'JavaScript', category: 'Language', anim: 'wave', color: '#f7df1e', svg: '<rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="14" y="17" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor">JS</text>' },
+      'typescript': { label: 'TypeScript', category: 'Language', anim: 'pulse', color: '#3178c6', svg: '<rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="13" y="17" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor">TS</text>' },
+      'python': { label: 'Python', category: 'Language', anim: 'zoom', color: '#3776ab', svg: '<path d="M12 3c-3 0-4 1.5-4 3.5V9h6v1H7c-2 0-4 1.2-4 4s1.5 4 4 4h2v-2.5c0-1.5 1.2-2.5 3-2.5h4c1.5 0 3-1 3-3V6.5C19 4.5 17 3 12 3z" stroke="currentColor" stroke-width="1.6" fill="none"/>' },
+      'cpp': { label: 'C++', category: 'Language', anim: 'shimmer', color: '#00599c', svg: '<polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="currentColor" stroke-width="1.7" fill="none"/><text x="12" y="15" text-anchor="middle" font-size="8" font-weight="800" fill="currentColor">C++</text>' },
+      'c': { label: 'C', category: 'Language', anim: 'float', color: '#60a5fa', svg: '<polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="currentColor" stroke-width="1.7" fill="none"/><text x="12" y="15" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor">C</text>' },
+      'java': { label: 'Java', category: 'Language', anim: 'bounce', color: '#f89820', svg: '<path d="M8 17h8M7 13h10l-1 4H8l-1-4zM12 4c1.5 2-1.5 3.5 0 5.5" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/>' },
+      'csharp': { label: 'C#', category: 'Language', anim: 'tilt', color: '#9b4f96', svg: '<polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="currentColor" stroke-width="1.7" fill="none"/><text x="12" y="15" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor">C#</text>' },
+      'r': { label: 'R', category: 'Language', anim: 'float', color: '#276dc3', svg: '<ellipse cx="12" cy="11" rx="8" ry="5" stroke="currentColor" stroke-width="1.7" fill="none"/><text x="12" y="15" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor">R</text>' },
+      'sql': { label: 'SQL', category: 'Language', anim: 'pulse', color: '#38bdf8', svg: '<ellipse cx="12" cy="6" rx="7" ry="2.8" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6" stroke="currentColor" stroke-width="1.7" fill="none"/><text x="12" y="15" text-anchor="middle" font-size="6.5" font-weight="800" fill="currentColor">SQL</text>' },
+      'bash': { label: 'Bash / Shell', category: 'Language', anim: 'wave', color: '#4ade80', svg: '<rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M7 9l3 3-3 3M12 15h5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>' },
+      'html5': { label: 'HTML5', category: 'Language', anim: 'bounce', color: '#e34f26', svg: '<polygon points="4,3 20,3 18.5,18 12,21 5.5,18" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="12" y="14" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor">5</text>' },
+      'css3': { label: 'CSS3', category: 'Language', anim: 'shimmer', color: '#264de4', svg: '<polygon points="4,3 20,3 18.5,18 12,21 5.5,18" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="12" y="14" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor">CSS</text>' },
+      'laravel': { label: 'Laravel', category: 'Framework', anim: 'float', color: '#ff2d20', svg: '<path d="M4 7l5-3 5 3v6l5 3v5l-5 3-5-3v-6l-5-3V7z" stroke="currentColor" stroke-width="1.8" fill="none"/>' },
+      'react': { label: 'React', category: 'Framework', anim: 'spin', color: '#61dafb', svg: '<circle cx="12" cy="12" r="2.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9" ry="3.8" stroke="currentColor" stroke-width="1.5" fill="none"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)" stroke="currentColor" stroke-width="1.5" fill="none"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)" stroke="currentColor" stroke-width="1.5" fill="none"/>' },
+      'nodejs': { label: 'Node.js', category: 'Framework', anim: 'pulse', color: '#68a063', svg: '<polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="12" y="15" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor">JS</text>' },
+      'express': { label: 'Express.js', category: 'Framework', anim: 'wave', color: '#e2e8f0', svg: '<path d="M4 16L10 8M4 8l6 8M13 12h7M16.5 8.5L20 12l-3.5 3.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>' },
+      'vuejs': { label: 'Vue.js', category: 'Framework', anim: 'bounce', color: '#42b883', svg: '<polygon points="3,5 21,5 12,20" stroke="currentColor" stroke-width="1.8" fill="none"/><polygon points="7.5,5 16.5,5 12,13" stroke="currentColor" stroke-width="1.5" fill="none"/>' },
+      'nextjs': { label: 'Next.js', category: 'Framework', anim: 'shimmer', color: '#f8fafc', svg: '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M9 16V8l7 9V8" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/>' },
+      'tailwind': { label: 'Tailwind CSS', category: 'Framework', anim: 'wave', color: '#38bdf8', svg: '<path d="M6 10c1.3-2.7 3-4 5.3-4 3.4 0 3.8 2.6 5.5 3 1.1.3 2.1-.1 3.2-1.3-1.3 2.7-3 4-5.3 4-3.4 0-3.8-2.6-5.5-3-1.1-.3-2.1.1-3.2 1.3zM2 16c1.3-2.7 3-4 5.3-4 3.4 0 3.8 2.6 5.5 3 1.1.3 2.1-.1 3.2-1.3-1.3 2.7-3 4-5.3 4-3.4 0-3.8-2.6-5.5-3-1.1-.3-2.1.1-3.2 1.3z" fill="currentColor"/>' },
+      'bootstrap': { label: 'Bootstrap', category: 'Framework', anim: 'tilt', color: '#7952b3', svg: '<rect x="3" y="4" width="18" height="16" rx="4" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">B</text>' },
+      'pytorch': { label: 'PyTorch', category: 'Framework', anim: 'zoom', color: '#ee4c2c', svg: '<path d="M15.5 6.5A6.5 6.5 0 1 0 18.5 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="15" cy="5" r="1.5" fill="currentColor"/>' },
+      'tensorflow': { label: 'TensorFlow / ML', category: 'Framework', anim: 'pulse', color: '#ff6f00', svg: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M12 8v10M8 11l4-2 4 2" stroke="currentColor" stroke-width="1.7" fill="none"/>' },
+      'postgresql': { label: 'PostgreSQL', category: 'Database', anim: 'pulse', color: '#336791', svg: '<ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" stroke="currentColor" stroke-width="1.5" fill="none"/>' },
+      'mongodb': { label: 'MongoDB', category: 'Database', anim: 'bounce', color: '#47a248', svg: '<path d="M12 3c3.5 4.2 5 7.8 5 11.2 0 3-2.1 5.3-5 6.8-2.9-1.5-5-3.8-5-6.8C7 10.8 8.5 7.2 12 3z" stroke="currentColor" stroke-width="1.8" fill="none"/><line x1="12" y1="10" x2="12" y2="21" stroke="currentColor" stroke-width="1.5"/>' },
+      'mysql': { label: 'MySQL', category: 'Database', anim: 'float', color: '#00758f', svg: '<ellipse cx="12" cy="7" rx="7" ry="3" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M5 7v10c0 1.7 3.1 3 7 3s7-1.3 7-3V7" stroke="currentColor" stroke-width="1.8" fill="none"/>' },
+      'sqlite': { label: 'SQLite', category: 'Database', anim: 'tilt', color: '#38bdf8', svg: '<rect x="5" y="4" width="14" height="16" rx="2" stroke="currentColor" stroke-width="1.8" fill="none"/><line x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="13" x2="16" y2="13" stroke="currentColor" stroke-width="1.6"/>' },
+      'redis': { label: 'Redis', category: 'Database', anim: 'zoom', color: '#dc382d', svg: '<polygon points="12,4 20,8 12,12 4,8" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M4 12l8 4 8-4M4 16l8 4 8-4" stroke="currentColor" stroke-width="1.7" fill="none"/>' },
+      'git': { label: 'Git & GitHub', category: 'Tool', anim: 'shimmer', color: '#f05032', svg: '<circle cx="7" cy="6" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="7" cy="18" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="17" cy="12" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M7 8v8M9 7l6 4" stroke="currentColor" stroke-width="1.8"/>' },
+      'docker': { label: 'Docker', category: 'Tool', anim: 'float', color: '#2496ed', svg: '<rect x="3" y="12" width="18" height="6" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><rect x="6" y="8" width="3" height="3" fill="currentColor"/><rect x="10" y="8" width="3" height="3" fill="currentColor"/><rect x="14" y="8" width="3" height="3" fill="currentColor"/>' },
+      'linux': { label: 'Linux', category: 'Tool', anim: 'bounce', color: '#facc15', svg: '<circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M7 19c0-3 2-5 5-5s5 2 5 5" stroke="currentColor" stroke-width="1.7" fill="none"/>' },
+      'aws': { label: 'AWS / Cloud', category: 'Tool', anim: 'pulse', color: '#ff9900', svg: '<path d="M6 16h11a4 4 0 0 0 .5-7.9A5.5 5.5 0 0 0 7 9.5 3.5 3.5 0 0 0 6 16z" stroke="currentColor" stroke-width="1.7" fill="none"/>' },
+      'postman': { label: 'Postman / REST API', category: 'Tool', anim: 'spin', color: '#ff6c37', svg: '<circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M9 12l6-4-2 6-4-2z" stroke="currentColor" stroke-width="1.5" fill="none"/>' },
+      'jira': { label: 'Jira / Agile', category: 'Tool', anim: 'tilt', color: '#2684ff', svg: '<path d="M12 4l6 6-6 6-6-6 6-6z" stroke="currentColor" stroke-width="1.7" fill="none"/>' },
+      'n8n': { label: 'n8n / Automation', category: 'Tool', anim: 'wave', color: '#ea4b71', svg: '<circle cx="6" cy="12" r="2.2" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="18" cy="7" r="2.2" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="18" cy="17" r="2.2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M8.2 11.2L15.8 7.8M8.2 12.8l7.6 3.4" stroke="currentColor" stroke-width="1.6"/>' },
+      'opengl': { label: 'OpenGL', category: 'Tool', anim: 'zoom', color: '#5586a4', svg: '<polygon points="12,3 21,19 3,19" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="12" cy="14" r="2.2" fill="currentColor"/>' },
+      'networking': { label: 'Computer Networking', category: 'Networking', anim: 'pulse', color: '#38bdf8', svg: '<circle cx="12" cy="5" r="2" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="5" cy="18" r="2" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="19" cy="18" r="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M12 7v5M12 12l-6 4M12 12l6 4" stroke="currentColor" stroke-width="1.7"/>' },
+      'cisco': { label: 'Cisco Networking', category: 'Networking', anim: 'wave', color: '#049fd9', svg: '<path d="M4 14v-3M8 16V8M12 17V6M16 16V8M20 14v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' },
+      'wireshark': { label: 'Packet Analysis', category: 'Networking', anim: 'shimmer', color: '#38bdf8', svg: '<path d="M4 17c3-7 7-11 11-11-1 4 1 7 5 11H4z" stroke="currentColor" stroke-width="1.7" fill="none"/>' },
+      'security': { label: 'Network Security', category: 'Networking', anim: 'tilt', color: '#22c55e', svg: '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M9.5 12l2 2 3.5-4" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/>' },
+      'troubleshooting': { label: 'Software Troubleshooting', category: 'Troubleshooting', anim: 'spin', color: '#f59e0b', svg: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.7-2.7 2-2.6z" stroke="currentColor" stroke-width="1.7" fill="none"/>' },
+      'hardware': { label: 'PC Hardware & Diagnostics', category: 'Troubleshooting', anim: 'pulse', color: '#60a5fa', svg: '<rect x="6" y="6" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="currentColor" stroke-width="1.6"/>' },
+      'os_admin': { label: 'OS & System Support', category: 'Troubleshooting', anim: 'float', color: '#34d399', svg: '<rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M8 20h8M12 17v3" stroke="currentColor" stroke-width="1.7"/>' },
+      'qa_testing': { label: 'QA & Debugging', category: 'Troubleshooting', anim: 'bounce', color: '#a78bfa', svg: '<circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M12 3v3M12 18v3M5 7l3 2M16 15l3 2M5 17l3-2M16 9l3-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>' }
     };
 
     const SKILL_ANIMATIONS = [
@@ -277,7 +298,7 @@
         : state.skills.filter(s => s.category === activeSkillFilter);
 
       document.getElementById('skills-grid').innerHTML = filtered.map((sk, idx) => {
-        const iconObj = TECH_ICON_MAP[sk.techKey] || TECH_ICON_MAP['custom'];
+        const iconObj = TECH_ICON_MAP[sk.techKey] || TECH_ICON_MAP['php'];
         return `
           <div style="transition-delay: ${(idx % 5) * 45}ms" class="reveal ${idx % 2 === 0 ? 'reveal-left' : 'reveal-right'} glass-card skill-box skill-anim-${escapeHtml(sk.anim)} rounded-2xl p-3 flex flex-col items-center text-center gap-2 cursor-default">
             <div class="skill-icon-wrap w-10 h-10 rounded-xl flex items-center justify-center bg-slate-950/90 border border-sky-500/25" style="color: ${iconObj.color}">
@@ -781,23 +802,34 @@
       } else if (activeAdminTab === 'skills') {
         container.innerHTML = `
           <div class="bg-slate-900/60 p-5 rounded-2xl border border-slate-800 space-y-4">
-            <h4 class="font-bold text-white text-sm">Add New Skill (Auto-Assigns System Icon)</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <select id="new-sk-tech" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" onchange="document.getElementById('new-sk-name').value = TECH_ICON_MAP[this.value].label">
-                ${Object.entries(TECH_ICON_MAP).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}
-              </select>
-              <input id="new-sk-name" value="PHP" placeholder="Display Name" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"/>
-              <select id="new-sk-cat" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
-                <option value="Language">Language</option>
-                <option value="Framework">Framework</option>
-                <option value="Database">Database</option>
-                <option value="Tool">Tool</option>
-              </select>
-              <select id="new-sk-anim" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
-                ${SKILL_ANIMATIONS.map(a => `<option value="${a.id}">${a.label}</option>`).join('')}
-              </select>
+            <div>
+              <h4 class="font-bold text-white text-sm">Add New Skill (Dedicated Icon & Animation Auto-Assigned)</h4>
+              <p class="text-[11px] text-slate-400 mt-0.5">Select a skill below—its dedicated icon, category, and animation are assigned automatically.</p>
             </div>
-            <button onclick="addSkill()" class="px-5 py-2 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs hover:bg-sky-300">Add Skill to Site</button>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="min-w-0">
+                <label class="block text-[10px] text-slate-400 mb-1">Select Skill</label>
+                <select id="new-sk-tech" class="w-full min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400" onchange="const t = TECH_ICON_MAP[this.value]; if (t) { document.getElementById('new-sk-name').value = t.label; document.getElementById('new-sk-cat').value = t.category; }">
+                  ${Object.entries(TECH_ICON_MAP).map(([k, v]) => `<option value="${k}">${v.category} — ${v.label}</option>`).join('')}
+                </select>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-[10px] text-slate-400 mb-1">Display Name</label>
+                <input id="new-sk-name" value="PHP" placeholder="Display Name" class="w-full min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"/>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-[10px] text-slate-400 mb-1">Category</label>
+                <select id="new-sk-cat" class="w-full min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400">
+                  <option value="Language">Language</option>
+                  <option value="Framework">Framework</option>
+                  <option value="Database">Database</option>
+                  <option value="Tool">Tool</option>
+                  <option value="Networking">Networking</option>
+                  <option value="Troubleshooting">Troubleshooting</option>
+                </select>
+              </div>
+            </div>
+            <button onclick="addSkill()" class="px-5 py-2 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs hover:bg-sky-300 transition">Add Skill to Site</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             ${state.skills.map(sk => `
@@ -1241,11 +1273,12 @@
 
     window.addSkill = () => {
       const techKey = document.getElementById('new-sk-tech').value;
-      const name = document.getElementById('new-sk-name').value.trim() || TECH_ICON_MAP[techKey].label;
-      const category = document.getElementById('new-sk-cat').value;
-      const anim = document.getElementById('new-sk-anim').value;
+      const tech = TECH_ICON_MAP[techKey] || TECH_ICON_MAP['php'];
+      const name = document.getElementById('new-sk-name').value.trim() || tech.label;
+      const category = document.getElementById('new-sk-cat').value || tech.category;
+      const anim = tech.anim || 'float';
       state.skills.push({ id: 'sk_' + Date.now(), name, category, techKey, anim });
-      saveState(); renderAll(); renderAdminContent(); showToast('Skill added with icon & animation!');
+      saveState(); renderAll(); renderAdminContent(); showToast('Skill added with dedicated icon & animation!');
     };
 
     window.deleteSkill = (id) => {
