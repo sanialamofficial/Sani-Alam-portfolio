@@ -476,9 +476,9 @@
     }
 
     function getCertsPerPage() {
-      if (window.innerWidth >= 1024) return 8;
-      if (window.innerWidth >= 640) return 4;
-      return 2;
+      if (window.innerWidth >= 1024) return 4;
+      if (window.innerWidth >= 640) return 2;
+      return 1;
     }
 
     function isPdfMedia(c) {
@@ -540,8 +540,8 @@
           const hasFile = Boolean(c.fileUrl);
           const metaParts = [c.issueDate, c.certId ? `ID: ${c.certId}` : ''].filter(Boolean).join(' · ');
           return `
-            <article style="transition-delay: ${(idx % 4) * 45}ms" class="reveal ${forceVisible ? 'visible ' : ''}${idx % 2 === 0 ? 'reveal-left' : 'reveal-right'} glass-card rounded-xl p-2.5 flex flex-col justify-between gap-2">
-              <div onclick="openCertLightbox('${escapeHtml(c.id)}')" class="relative h-24 rounded-lg overflow-hidden bg-[#060f24] border border-sky-500/20 flex items-center justify-center cursor-pointer group select-none" oncontextmenu="return false">
+            <article style="transition-delay: ${(idx % 4) * 45}ms" class="reveal ${forceVisible ? 'visible ' : ''}${idx % 2 === 0 ? 'reveal-left' : 'reveal-right'} glass-card rounded-2xl p-3.5 flex flex-col justify-between gap-2.5">
+              <div onclick="openCertLightbox('${escapeHtml(c.id)}')" class="relative h-32 rounded-xl overflow-hidden bg-[#060f24] border border-sky-500/20 flex items-center justify-center cursor-pointer group select-none" oncontextmenu="return false">
                 ${pdf && hasFile ? `
                   <div id="cert-thumb-pdf-${escapeHtml(c.id)}" class="w-full h-full flex items-center justify-center bg-white/95 p-1">
                     <span class="text-[10px] font-mono-code text-slate-600">Loading preview...</span>
@@ -1687,6 +1687,16 @@
         : (activeProjectIndex - 1 + total) % total;
       updateProjectCoverflow();
     }, { passive: true });
+
+    let lastCertPerPage = getCertsPerPage();
+    window.addEventListener('resize', () => {
+      const next = getCertsPerPage();
+      if (next !== lastCertPerPage) {
+        lastCertPerPage = next;
+        renderCertifications(true);
+        refreshIcons();
+      }
+    });
 
     document.querySelectorAll('.cert-tab').forEach(btn => {
       btn.addEventListener('click', () => {
